@@ -3,6 +3,7 @@
 #include <algorithm>     // std::min
 #include <chrono>        // Plazos del cierre controlado
 #include <csignal>       // Necesario para SIGINT/SIGTERM y signalfd_siginfo
+#include <cstdint>       // std::uint16_t (puerto TCP)
 #include <cstdlib>       // EXIT_SUCCESS / EXIT_FAILURE
 #include <exception>     // std::exception
 #include <filesystem>    // Crear el directorio de datos
@@ -18,6 +19,7 @@
 #include "../domain/job_manager.hpp"                // Orquestador de jobs
 #include "../io/reactor.hpp"                        // Event loop (epoll+signalfd)
 #include "../network/connection.hpp"                // Conexión por cliente
+#include "../network/tcp_listener.hpp"               // Acepta en TCP (acceso remoto, ADR-008)
 #include "../network/unix_socket_listener.hpp"      // Acepta en socket Unix
 #include "../process/posix_process_launcher.hpp"    // fork()+execvp()
 #include "./request_handler.hpp"                    // Traduce JSON↔JobManager
@@ -38,6 +40,12 @@ struct ServerOptions {
     std::size_t max_concurrent_jobs = 3;   // RF-05
     std::string data_dir = "data";         // RF-16: aquí vive jobrunner.db
     bool reset_db = false;                 // Borrar el historial al arrancar
+
+    // Acceso remoto (RF-16, RF-18, ADR-008/ADR-009). tcp_port == 0 desactiva
+    // el transporte TCP: el servidor sigue funcionando solo en modo local.
+    // RNF-12: nunca "0.0.0.0" por defecto, el equipo debe pedirlo explícitamente.
+    std::string tcp_bind = "127.0.0.1";
+    std::uint16_t tcp_port = 0;
 };
 
 // Muestra la ayuda de uso del servidor.
@@ -52,6 +60,10 @@ void print_usage(std::ostream& out) {
            "  --data-dir DIR      directorio de datos; la base es DIR/jobrunner.db\n"
            "                      (por defecto ./data)\n"
            "  --reset-db          borra todos los registros de la base antes de arrancar\n"
+           "  --tcp-port PUERTO   habilita acceso remoto por TCP en este puerto\n"
+           "                      (desactivado por defecto; RNF-12)\n"
+           "  --tcp-bind IP       interfaz donde escuchar por TCP (por defecto 127.0.0.1;\n"
+           "                      usar la IP de la LAN/VPN autorizada para acceso remoto)\n"
            "  -h, --help          muestra esta ayuda\n";
 }
 
@@ -68,6 +80,12 @@ ServerOptions parse_options(int argc, char** argv) {
         } else if (arg == "--data-dir") {
             if (i + 1 >= argc) throw std::invalid_argument("--data-dir requiere un directorio");
             opts.data_dir = argv[++i];
+        } else if (arg == "--tcp-port") {
+            if (i + 1 >= argc) throw std::invalid_argument("--tcp-port requiere un numero");
+            opts.tcp_port = static_cast<std::uint16_t>(std::stoul(argv[++i]));
+        } else if (arg == "--tcp-bind") {
+            if (i + 1 >= argc) throw std::invalid_argument("--tcp-bind requiere una direccion IP");
+            opts.tcp_bind = argv[++i];
         } else if (arg.starts_with("-")) {
             throw std::invalid_argument("opción desconocida: " + std::string(arg));
         } else {
@@ -163,7 +181,7 @@ int run_server(const ServerOptions& opts) {
     // respuesta con estructura {ok, job_id, job/jobs, error}.
     // El campo "origin" (pid del cliente vía SO_PEERCRED) alimenta
     // la ventana de dedup: mismo comando+args+origen en <3s = duplicado.
-    RequestHandler handler(manager);
+    RequestHandler handler(manager, logger);
 
     // Mapa de conexiones activas: file descriptor → Connection.
     // Se usa para que el lambda de cierre de Connection (línea 36)
@@ -186,7 +204,11 @@ int run_server(const ServerOptions& opts) {
     //
     // El patrón de borrar del mapa en on_close evita fugas de memoria
     // cuando los clientes se desconectan.
-    UnixSocketListener listener(reactor, socket_path, [&](int client_fd, std::string origin) {
+    // Callback compartido por ambos transportes (Unix local y TCP remoto,
+    // ADR-008): Connection, FrameCodec y RequestHandler no distinguen de
+    // dónde vino la conexión, solo reciben client_fd y origin ya formados
+    // ("pid:<pid>" local o "tcp:<ip>:<puerto>" remoto).
+    auto on_client_accepted = [&](int client_fd, std::string origin) {
         auto conn = std::make_shared<Connection>(
             reactor, client_fd,
             // Callback de request: delega en RequestHandler
@@ -195,7 +217,20 @@ int run_server(const ServerOptions& opts) {
             [&connections, client_fd] { connections.erase(client_fd); });
         connections[client_fd] = conn;  // Mantener viva la Connection
         conn->start();                  // Registrar fd en epoll
-    });
+    };
+
+    UnixSocketListener listener(reactor, socket_path, on_client_accepted);
+
+    // Transporte remoto (RF-18/RF-19, ADR-008): opcional, solo si se pidió
+    // --tcp-port. Por defecto escucha en 127.0.0.1 (RNF-12); para LAN/VPN
+    // autorizada se pasa --tcp-bind con la IP de esa interfaz (ADR-009).
+    std::unique_ptr<TcpListener> tcp_listener;
+    if (opts.tcp_port != 0) {
+        tcp_listener = std::make_unique<TcpListener>(reactor, opts.tcp_bind, opts.tcp_port,
+                                                       on_client_accepted);
+        logger.info("acceso remoto TCP habilitado en " + opts.tcp_bind + ":" +
+                    std::to_string(opts.tcp_port));
+    }
 
     // Registra manejador para Ctrl+C (SIGINT). Cuando se recibe:
     //   1. Loguea el evento de apagado
@@ -208,6 +243,7 @@ int run_server(const ServerOptions& opts) {
     reactor.on_signal(SIGINT, [&](const struct signalfd_siginfo&) {
         logger.info("señal de apagado recibida, dejando de aceptar trabajos nuevos");
         listener.stop_accepting();
+        if (tcp_listener) tcp_listener->stop_accepting();
         reactor.stop();
     });
 
@@ -217,6 +253,7 @@ int run_server(const ServerOptions& opts) {
     reactor.on_signal(SIGTERM, [&](const struct signalfd_siginfo&) {
         logger.info("señal de apagado recibida, dejando de aceptar trabajos nuevos");
         listener.stop_accepting();
+        if (tcp_listener) tcp_listener->stop_accepting();
         reactor.stop();
     });
 
