@@ -21,9 +21,14 @@ struct Fixture {
     FakeProcessLauncher launcher;
     Logger logger{"/dev/null"};
     JobManager manager{store, launcher, logger};
-    RequestHandler handler{manager};
+    RequestHandler handler{manager, logger};
 
-    json call(const json& request) { return json::parse(handler.handle(request.dump(), "pid:1")); }
+    // Agrega "version" (ADR-008) salvo que el propio request ya la
+    // especifique (para los casos que la prueban explicitamente).
+    json call(json request) {
+        if (!request.contains("version")) request["version"] = 1;
+        return json::parse(handler.handle(request.dump(), "pid:1"));
+    }
     json call_raw(const std::string& raw) { return json::parse(handler.handle(raw, "pid:1")); }
 };
 
@@ -156,4 +161,32 @@ TEST_CASE("cancel de un job desconocido o sin id falla", "[handler][cancel]") {
     Fixture f;
     REQUIRE(f.call({{"op", "cancel"}, {"id", 5}})["ok"] == false);
     REQUIRE(f.call({{"op", "cancel"}})["ok"] == false);
+}
+
+// ADR-008 (RNF-32): el campo "version" se valida antes de interpretar
+// cualquier otro campo del mensaje.
+TEST_CASE("una version de protocolo no soportada se rechaza explicitamente",
+          "[handler][version]") {
+    Fixture f;
+    auto resp = f.call({{"op", "submit"}, {"command", "echo"}, {"version", 99}});
+    REQUIRE(resp["ok"] == false);
+    REQUIRE(error_contains(resp, "version"));
+    // No debe haberse creado ningun job con la solicitud rechazada.
+    REQUIRE(f.launcher.launches.empty());
+}
+
+TEST_CASE("una solicitud sin 'version' se rechaza igual que una version incorrecta",
+          "[handler][version]") {
+    Fixture f;
+    json request = {{"op", "submit"}, {"command", "echo"}};
+    auto resp = json::parse(f.handler.handle(request.dump(), "pid:1"));  // sin inyectar version
+    REQUIRE(resp["ok"] == false);
+    REQUIRE(error_contains(resp, "version"));
+}
+
+TEST_CASE("toda respuesta valida incluye el campo 'version'", "[handler][version]") {
+    Fixture f;
+    auto resp = f.call({{"op", "list"}});
+    REQUIRE(resp["ok"] == true);
+    REQUIRE(resp["version"] == 1);
 }

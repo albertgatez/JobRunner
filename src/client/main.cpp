@@ -9,6 +9,9 @@
 #include <sys/un.h>       	// sockaddr_un
 #include <unistd.h>        	// read(), write(), close()
 
+#include <algorithm>			// std::all_of (detectar host:puerto)
+#include <netdb.h>				// getaddrinfo() para el transporte TCP remoto
+
 #include <nlohmann/json.hpp>
 
 #include "../protocol/frame_codec.hpp"	// FrameCodec: framing [4 bytes len][payload]
@@ -43,6 +46,57 @@ int connect_socket(const std::string& path) {  // path: ruta del socket Unix (ej
         return -1;
     }
     return fd;  // Retornar fd conectado
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// connect_tcp: Crea y conecta un socket TCP al servidor remoto (ADR-008)
+// ═══════════════════════════════════════════════════════════════════════════
+// Resuelve host (nombre o IP) y se conecta al puerto indicado. Mismo
+// contrato que connect_socket: retorna el fd conectado o -1 en error.
+int connect_tcp(const std::string& host, const std::string& port) {
+    addrinfo hints{};
+    hints.ai_family = AF_INET;        // mismo alcance que TcpListener (AF_INET)
+    hints.ai_socktype = SOCK_STREAM;
+
+    addrinfo* result = nullptr;
+    int rc = ::getaddrinfo(host.c_str(), port.c_str(), &hints, &result);
+    if (rc != 0) {
+        std::cerr << "error: no se pudo resolver " << host << ":" << port << " ("
+                  << gai_strerror(rc) << ")\n";
+        return -1;
+    }
+
+    int fd = -1;
+    for (addrinfo* ai = result; ai != nullptr; ai = ai->ai_next) {
+        fd = ::socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+        if (fd < 0) continue;
+        if (::connect(fd, ai->ai_addr, ai->ai_addrlen) == 0) break;
+        ::close(fd);
+        fd = -1;
+    }
+    ::freeaddrinfo(result);
+
+    if (fd < 0) std::perror("connect");
+    return fd;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// connect_endpoint: Decide transporte (Unix local o TCP remoto) y conecta
+// ═══════════════════════════════════════════════════════════════════════════
+// "endpoint" es "host:puerto" para acceso remoto (RF-18) o una ruta de
+// socket Unix para acceso local (comportamiento previo, sin cambios). Se
+// distingue por la presencia de ':' seguido solo de digitos al final.
+int connect_endpoint(const std::string& endpoint) {
+    auto sep = endpoint.rfind(':');
+    if (sep != std::string::npos) {
+        std::string maybe_port = endpoint.substr(sep + 1);
+        bool looks_like_port = !maybe_port.empty() &&
+                                std::all_of(maybe_port.begin(), maybe_port.end(), ::isdigit);
+        if (looks_like_port) {
+            return connect_tcp(endpoint.substr(0, sep), maybe_port);
+        }
+    }
+    return connect_socket(endpoint);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -92,10 +146,12 @@ bool read_response(int fd, std::string& out_json) {  // fd: socket, out_json: re
 // print_usage: Muestra la ayuda de uso del CLI en stderr
 // ═══════════════════════════════════════════════════════════════════════════
 void print_usage() {
-    std::cerr << "uso: jobrunner-cli <socket> submit <comando> [args...]\n"
-              << "     jobrunner-cli <socket> status <id>\n"
-              << "     jobrunner-cli <socket> list [estado]\n"
-              << "     jobrunner-cli <socket> cancel <id>\n";
+    std::cerr << "uso: jobrunner-cli <endpoint> submit <comando> [args...]\n"
+              << "     jobrunner-cli <endpoint> status <id>\n"
+              << "     jobrunner-cli <endpoint> list [estado]\n"
+              << "     jobrunner-cli <endpoint> cancel <id>\n"
+              << "\n"
+              << "  <endpoint>  ruta de socket Unix (local) o host:puerto (remoto, RF-18)\n";
 }
 
 }  // namespace
@@ -111,11 +167,12 @@ int main(int argc, char** argv) {  // argc: cantidad de argumentos, argv: valore
     }
 
     // ── Parsear argumentos principales ───────────────────────────────────
-    std::string socket_path = argv[1];  // socket_path: ruta del socket Unix
+    std::string endpoint = argv[1];  // endpoint: ruta de socket Unix o host:puerto remoto
     std::string op = argv[2];          // op: operación a ejecutar (submit/status/list/cancel)
 
     // ── Construir el request JSON según la operación ─────────────────────
     json request;  // request: objeto JSON que se enviará al servidor
+    request["version"] = 1;  // ADR-008 (RNF-32): version de protocolo soportada
 
     if (op == "submit") {
         // submit requiere al menos un comando
@@ -159,7 +216,7 @@ int main(int argc, char** argv) {  // argc: cantidad de argumentos, argv: valore
     }
 
     // ── Conectar al servidor ─────────────────────────────────────────────
-    int fd = connect_socket(socket_path);  // fd: socket conectado
+    int fd = connect_endpoint(endpoint);  // fd: socket conectado (Unix local o TCP remoto)
     if (fd < 0) return EXIT_FAILURE;
 
     // ── Enviar el request como frame ─────────────────────────────────────

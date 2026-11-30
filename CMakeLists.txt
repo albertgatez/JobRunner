@@ -50,6 +50,7 @@ add_library(jobrunner_core STATIC
   src/domain/job_manager.cpp
   src/io/reactor.cpp
   src/network/connection.cpp
+  src/network/tcp_listener.cpp
   src/network/unix_socket_listener.cpp
   src/process/posix_process_launcher.cpp
   src/protocol/frame_codec.cpp
