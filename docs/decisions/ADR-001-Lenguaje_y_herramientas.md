@@ -1,4 +1,4 @@
-# ADR-001 — Lenguaje y herramientas.
+# ADR-001: Lenguaje y herramientas.
 
 | Campo          | Valor                                                  |
 | -------------- | ------------------------------------------------------ |
@@ -28,7 +28,7 @@ Se consideran principalmente **C++** y **Rust**, ambos adecuados para program
 
 ## Alternativas consideradas
 
-### Alternativa 1 — C++
+### Alternativa 1. C++
 
 Utilizar C++ como lenguaje principal, con GCC o Clang como compilador y CMake como sistema de construcción.
 
@@ -51,7 +51,7 @@ Utilizar C++ como lenguaje principal, con GCC o Clang como compilador y CMake co
 - Mayor complejidad de algunas operaciones de bajo nivel.
 - Mayor atención para evitar fugas de recursos.
 
-### Alternativa 2 — Rust
+### Alternativa 2. Rust
 
 Utilizar Rust como lenguaje principal, empleando Cargo como sistema de construcción y gestión de dependencias.
 
