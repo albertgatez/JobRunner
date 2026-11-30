@@ -12,6 +12,19 @@ using json = nlohmann::json;
 
 namespace {
 
+// Version de protocolo soportada (ADR-008, RNF-32). Todo mensaje de
+// request/response declara este campo; un cliente con una version distinta
+// recibe un rechazo explicito en vez de un error de parseo generico.
+constexpr int kProtocolVersion = 1;
+
+// Agrega el campo "version" a toda respuesta antes de serializarla, para que
+// request y response compartan el mismo envelope versionado.
+// resp: objeto de respuesta ya armado (ok/error/job/jobs/etc.).
+std::string finalize(json resp) {
+    resp["version"] = kProtocolVersion;
+    return resp.dump();
+}
+
 // Formatea un instante como ISO 8601 en UTC con milisegundos
 // (p. ej. "2026-10-02T18:30:05.123Z"). El formato es ordenable como texto (RF-07).
 std::string to_iso8601(TimePoint tp) {
@@ -52,14 +65,15 @@ std::string error_response(const std::string& message) {
     json j;
     j["ok"] = false;
     j["error"] = message;
-    return j.dump();
+    return finalize(j);
 }
 
 }  // namespace
 
 // Crea handler de protocolo.
 // manager: orquestador del dominio.
-RequestHandler::RequestHandler(JobManager& manager) : manager_(manager) {}
+RequestHandler::RequestHandler(JobManager& manager, Logger& logger)
+    : manager_(manager), logger_(logger) {}
 
 // Procesa request JSON y devuelve respuesta JSON.
 // request_json: payload de entrada.
@@ -71,6 +85,17 @@ std::string RequestHandler::handle(const std::string& request_json,
         request = json::parse(request_json);
     } catch (const std::exception& e) {
         return error_response(std::string("json invalido: ") + e.what());
+    }
+
+    // ADR-008 (RNF-32): la version se valida antes de interpretar el resto
+    // del mensaje. Ausente o distinta a la soportada -> rechazo explicito,
+    // sin intentar ejecutar ninguna operacion.
+    if (!request.contains("version") || !request["version"].is_number_integer() ||
+        request["version"].get<int>() != kProtocolVersion) {
+        logger_.info("solicitud rechazada: version de protocolo no soportada (cliente: " +
+                     client_origin + ")");
+        return error_response("version de protocolo no soportada (se espera " +
+                               std::to_string(kProtocolVersion) + ")");
     }
 
     try {
@@ -97,7 +122,7 @@ std::string RequestHandler::handle(const std::string& request_json,
                 resp["job_id"] = result.job_id;
                 resp["was_duplicate"] = result.was_duplicate;
             }
-            return resp.dump();
+            return finalize(resp);
         }
 
         if (op == "status") {
@@ -111,7 +136,7 @@ std::string RequestHandler::handle(const std::string& request_json,
             } else {
                 resp["error"] = "job desconocido";
             }
-            return resp.dump();
+            return finalize(resp);
         }
 
         if (op == "list") {
@@ -129,7 +154,7 @@ std::string RequestHandler::handle(const std::string& request_json,
             json arr = json::array();
             for (const auto& j : jobs) arr.push_back(job_to_json(j));
             resp["jobs"] = arr;
-            return resp.dump();
+            return finalize(resp);
         }
 
         if (op == "cancel") {
@@ -139,7 +164,7 @@ std::string RequestHandler::handle(const std::string& request_json,
             json resp;
             resp["ok"] = found;
             if (!found) resp["error"] = "job desconocido";
-            return resp.dump();
+            return finalize(resp);
         }
 
         return error_response("operacion desconocida: " + op);

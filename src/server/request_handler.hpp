@@ -2,6 +2,7 @@
 
 #include <string>
 
+#include "../common/logger.hpp"
 #include "../domain/job_manager.hpp"
 
 namespace jobrunner {
@@ -14,8 +15,10 @@ class RequestHandler {
      /**
       * Construye el traductor JSON <-> dominio.
       * @param manager Orquestador de jobs del dominio.
+      * @param logger Bitacora, usada para registrar rechazos de version
+      *        de protocolo incompatible (ADR-008, RNF-32).
       */
-    explicit RequestHandler(JobManager& manager);
+    RequestHandler(JobManager& manager, Logger& logger);
 
      /**
       * Procesa una solicitud JSON y devuelve respuesta JSON.
@@ -27,6 +30,7 @@ class RequestHandler {
 
    private:
     JobManager& manager_;
+    Logger& logger_;
 };
 
 }  // namespace jobrunner
