@@ -1,0 +1,18 @@
+2026-10-07T20:16:44 [INFO] JobRunner escuchando en /tmp/jobrunner-tc002.sock
+2026-10-07T20:16:44 [INFO] job=1 job recibido: sleep
+2026-10-07T20:16:45 [INFO] job=1 job en ejecucion (pid 48406)
+2026-10-07T20:16:45 [INFO] job=2 job recibido: sleep
+2026-10-07T20:16:45 [INFO] job=2 job en ejecucion (pid 48408)
+2026-10-07T20:16:45 [INFO] job=3 job recibido: sleep
+2026-10-07T20:16:45 [INFO] job=3 job en ejecucion (pid 48410)
+2026-10-07T20:16:45 [INFO] job=4 job recibido: sleep
+2026-10-07T20:16:45 [INFO] job=4 job en ejecucion (pid 48412)
+2026-10-07T20:16:45 [INFO] job=5 job recibido: sleep
+2026-10-07T20:16:45 [INFO] job=5 job en ejecucion (pid 48414)
+2026-10-07T20:16:45 [INFO] job=1 job finalizado (codigo -1)
+2026-10-07T20:16:52 [INFO] job=2 job finalizado (codigo 0)
+2026-10-07T20:16:53 [INFO] job=3 job finalizado (codigo 0)
+2026-10-07T20:16:54 [INFO] job=4 job finalizado (codigo 0)
+2026-10-07T20:16:55 [INFO] job=5 job finalizado (codigo 0)
+2026-10-07T20:16:55 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-10-07T20:16:55 [INFO] JobRunner detenido
