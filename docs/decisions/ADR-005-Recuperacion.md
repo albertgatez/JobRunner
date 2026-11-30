@@ -22,7 +22,6 @@ RNF-10 exige explícitamente que, tras un reinicio, el sistema **no reporte como
 
 ## Alternativas consideradas
 
-```
 ### Alternativa 1. Sin recuperación (estado solo en memoria)
 
 No se lee nada al arrancar; cada reinicio empieza desde cero.
@@ -30,7 +29,6 @@ No se lee nada al arrancar; cada reinicio empieza desde cero.
 **Ventajas:** ninguna complejidad adicional.
 
 **Desventajas y riesgos:** viola directamente RF-12 y RF-13; es la situación actual con `InMemoryJobStore` y es exactamente lo que Avance 02 pide resolver. Se descarta.
-```
 
 ### Alternativa 2. Recargar todo tal cual, incluyendo `RUNNING`
 

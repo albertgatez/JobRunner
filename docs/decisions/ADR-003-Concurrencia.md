@@ -1,4 +1,4 @@
-# ADR-003 — Concurrencia
+# ADR-003: Concurrencia
 
 | Campo          | Valor                                                                                                                                        |
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ Los mecanismos `select`, `poll` y `epoll` son mecanismos de multiplexación de I
 
 ## Alternativas consideradas
 
-### Alternativa 1 — Un proceso por Job
+### Alternativa 1. Un proceso por Job
 
 Cada Job aceptado es ejecutado mediante un proceso hijo independiente.
 
@@ -69,7 +69,7 @@ El servidor mantiene la cola y crea procesos únicamente cuando existe capacidad
 - Se requiere controlar grupos de procesos cuando un Job puede generar descendientes.
 - La cantidad de procesos debe estar limitada.
 
-### Alternativa 2 — Un hilo por Job
+### Alternativa 2. Un hilo por Job
 
 Cada Job sería ejecutado desde un hilo independiente dentro del proceso del servidor.
 
@@ -99,7 +99,7 @@ JobRunner Server
 - Aumenta el riesgo de condiciones de carrera.
 - Un número elevado de hilos puede consumir recursos excesivos.
 
-### Alternativa 3 — Multiplexación de I/O con `select`, `poll` o `epoll`
+### Alternativa 3. Multiplexación de I/O con `select`, `poll` o `epoll`
 
 Utilizar un mecanismo de multiplexación para atender múltiples sockets y eventos desde un mismo flujo de ejecución.
 
@@ -134,7 +134,7 @@ Los mecanismos considerados son:
 - Requiere integrar correctamente sockets, procesos, pipes y eventos.
 - `epoll` introduce una dependencia específica de Linux, aunque Linux ya es la plataforma objetivo.
 
-### Alternativa 4 — Modelo híbrido con hilos (procesos para Jobs + hilos o `poll` para la red)
+### Alternativa 4. Modelo híbrido con hilos (procesos para Jobs + hilos o `poll` para la red)
 
 Separar la concurrencia de atención del servidor de la concurrencia de ejecución de Jobs.
 
@@ -191,7 +191,7 @@ En este modelo:
 - Se deben diseñar cuidadosamente las responsabilidades entre componentes.
 - El uso de varios mecanismos de concurrencia aumenta la necesidad de pruebas.
 
-### Alternativa 5 — Un proceso por Job + event loop `epoll` de un solo hilo
+### Alternativa 5. Un proceso por Job + event loop `epoll` de un solo hilo
 
 Los Jobs se ejecutan como procesos hijos. Un único hilo atiende, mediante `epoll`, las conexiones de clientes, los pipes de stdout/stderr de los Jobs y las señales (`SIGCHLD`, `SIGINT`, `SIGTERM`), que se reciben como eventos de lectura mediante `signalfd`.
 
@@ -403,35 +403,21 @@ El Job Manager garantiza:
 running_jobs <= max_concurrent_jobs
 ```
 
-mediante un contador interno (`running_count_`) que se incrementa cuando
-`dispatch()` lanza un proceso con éxito, y se decrementa en
-`on_child_exit()`, cuando el proceso del Job efectivamente termina y es
-recolectado (`waitpid`), no cuando el Job cambia de estado. Un Job
-`CANCELED` cuyo proceso sigue vivo sigue ocupando cupo hasta que
+mediante un contador interno (`running_count_`) que se incrementa cuando `dispatch()` lanza un proceso con éxito, y se decrementa en `on_child_exit()`, cuando el proceso del Job efectivamente termina y es recolectado (`waitpid`), no cuando el Job cambia de estado. Un Job `CANCELED` cuyo proceso sigue vivo sigue ocupando cupo hasta que
 `on_child_exit()` lo libere.
 
 
 ### Cola
 
-Los Jobs que llegan sin cupo disponible se almacenan en una cola FIFO en
-memoria (`std::deque<JobId>`), dentro de `JobManager`, como se decidió en
-el submódulo lógico de ADR-002.
+Los Jobs que llegan sin cupo disponible se almacenan en una cola FIFO en memoria (`std::deque<JobId>`), dentro de `JobManager`, como se decidió en el submódulo lógico de ADR-002.
 
-La cola tiene una capacidad máxima (`max_queue_size`, por defecto 10). Por
-ahora solo es configurable desde el constructor de `JobManager`: el servidor
-no la recibe como argumento de arranque y siempre usa el valor por defecto.
-Cuando se alcanza esa capacidad, una solicitud nueva es
-**rechazada explícitamente** antes de crear el Job: `submit()` devuelve
-`accepted = false` con un mensaje de error, y no se genera ningún registro
-en el almacén ni se le asigna un id. Esto cubre RF-25 y RNF-29 (backpressure
-ante saturación). Lo verifica la prueba unitaria "Cola llena: se rechaza la
+La cola tiene una capacidad máxima (`max_queue_size`, por defecto 10). Por ahora solo es configurable desde el constructor de `JobManager`: el servidor no la recibe como argumento de arranque y siempre usa el valor por defecto.
+Cuando se alcanza esa capacidad, una solicitud nueva es **rechazada explícitamente** antes de crear el Job: `submit()` devuelve `accepted = false` con un mensaje de error, y no se genera ningún registro en el almacén ni se le asigna un id. Esto cubre RF-25 y RNF-29 (backpressure ante saturación). Lo verifica la prueba unitaria "Cola llena: se rechaza la
 solicitud sin crear el Job" (`tests/test_concurrency_queue.cpp`).
 
-Al liberarse un cupo (`on_child_exit`), si la cola no está vacía, se
-despacha el Job más antiguo (`queue_.front()`), en orden de llegada.
+Al liberarse un cupo (`on_child_exit`), si la cola no está vacía, se despacha el Job más antiguo (`queue_.front()`), en orden de llegada.
 
-Cancelar un Job en `QUEUED` lo retira de la cola de inmediato y lo marca
-`CANCELED` sin que llegue a ocupar cupo ni a lanzar un proceso.
+Cancelar un Job en `QUEUED` lo retira de la cola de inmediato y lo marca `CANCELED` sin que llegue a ocupar cupo ni a lanzar un proceso.
 
 
 ### Cancelación

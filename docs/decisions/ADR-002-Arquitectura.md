@@ -1,4 +1,4 @@
-# ADR-002 — Arquitectura
+# ADR-002: Arquitectura
 
 | Campo          | Valor                                                        |
 | -------------- | ------------------------------------------------------------ |
@@ -51,7 +51,7 @@ La arquitectura define la distribución general del sistema y la separación de 
 
 ## Alternativas consideradas
 
-### Alternativa 1 — Monolito modular
+### Alternativa 1. Monolito modular
 
 Un único proceso contiene los diferentes módulos internos de JobRunner.
 
@@ -87,7 +87,7 @@ Los módulos se comunican mediante interfaces internas.
 - No define por sí mismo una separación entre cliente y servicio.
 - El acceso remoto requeriría añadir posteriormente mecanismos de comunicación.
 
-### Alternativa 2 — Componentes separados
+### Alternativa 2. Componentes separados
 
 Separar las responsabilidades principales en diferentes procesos o servicios.
 
@@ -121,7 +121,7 @@ Request Service
 - Puede introducir complejidad innecesaria para el alcance actual.
 - Incrementa el consumo de recursos.
 
-### Alternativa 3 — Arquitectura cliente-servidor
+### Alternativa 3. Arquitectura cliente-servidor
 
 Separar explícitamente el cliente CLI del servicio JobRunner.
 
