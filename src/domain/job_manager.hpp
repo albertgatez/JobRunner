@@ -33,6 +33,16 @@ struct RecoveryReport {
     std::size_t interrupted{0};         // RUNNING marcados FAILED
     std::size_t orphans_terminated{0};  // procesos de la instancia anterior terminados
 };
+
+/**
+ * Resumen de salud del servicio (RF-24): cuantos jobs corren, cuantos
+ * esperan en cola y cuantos fallos se registraron recientemente.
+ */
+struct HealthSummary {
+    std::size_t running{0};
+    std::size_t queued{0};
+    std::size_t recent_failures{0};  // fallos dentro de kRecentFailuresWindow
+};
 // Orchestrates job submission and lifecycle, including the concurrency limit and the FIFO queue (ADR-003). This is the only class that knows JobRunner's business rules (validation, duplicate detection, cancellation) — it depends on IJobStore and IProcessLauncher as abstractions (DIP), so either can be swapped without touching this class (OCP), and it never touches JSON or sockets directly (SRP).
 /**
  * Orquesta envio, cola, ejecucion y cancelacion de jobs.
@@ -112,6 +122,13 @@ class JobManager {
       */
     bool has_live_processes() const;
 
+     /**
+      * Calcula el resumen de salud actual (RF-24): jobs corriendo, jobs en
+      * cola y fallos registrados en los ultimos kRecentFailuresWindow.
+      * @return Resumen de salud.
+      */
+    HealthSummary health() const;
+
    private:
     struct DedupKey {
         std::string command;
@@ -169,6 +186,12 @@ class JobManager {
      */
     void prune_dedup_window();
 
+    /**
+     * Registra una falla (job FAILED) para el resumen de salud (RF-24) y
+     * descarta las entradas fuera de kRecentFailuresWindow.
+     */
+    void record_failure();
+
     IJobStore& store_;
     IProcessLauncher& launcher_;
     Logger& logger_;
@@ -191,6 +214,12 @@ class JobManager {
     // sobre un job RUNNING (ADR-006). Se cancelan en on_child_exit() si el
     // proceso termina antes del timeout.
     std::unordered_map<JobId, TimerId> escalation_timers_;
+
+    // Ventana para "fallos recientes" del resumen de salud (RF-24). No es
+    // persistente: se reinicia si el servicio se reinicia, por diseno (un
+    // resumen de salud describe el proceso actual, no el historial completo).
+    static constexpr std::chrono::minutes kRecentFailuresWindow{5};
+    std::deque<std::chrono::steady_clock::time_point> recent_failures_;
 };
 
 }  // namespace jobrunner
