@@ -146,6 +146,7 @@ void JobManager::on_launch_failed(JobId id, const std::string& reason) {
     });
     logger_.error(diagnostic, id);
     std::erase_if(recent_submissions_, [id](const auto& entry) { return entry.second.first == id; });
+    record_failure();
 }
 
 // Si hay cupo libre y jobs en cola, despacha el mas antiguo (FIFO).
@@ -177,6 +178,13 @@ void JobManager::on_child_output(JobId id, bool is_stderr, std::string_view data
 // exit_code: codigo de retorno.
 // term_signal: senal de terminacion, 0 si no aplica.
 void JobManager::on_child_exit(JobId id, int exit_code, int term_signal) {
+    // Se consulta antes de actualizar para saber, sin repetir la logica de
+    // transicion, si este desenlace cuenta como una falla nueva (RF-24): un
+    // job ya CANCELED no cambia de estado aquí, así que no debe contar.
+    auto job_before = store_.get(id);
+    bool was_canceled = job_before && job_before->state == JobState::Canceled;
+    bool is_failure = !was_canceled && !(term_signal == 0 && exit_code == 0);
+
     store_.update(id, [exit_code, term_signal](Job& j) {
         if (j.state == JobState::Canceled) return;  // already finalized by cancel()
         JobState final_state =
@@ -186,6 +194,7 @@ void JobManager::on_child_exit(JobId id, int exit_code, int term_signal) {
         j.exit_code = exit_code;
         if (term_signal != 0) j.exit_signal = term_signal;
     });
+    if (is_failure) record_failure();
     logger_.info("job finalizado (codigo " + std::to_string(exit_code) + ")", id);
     // El cupo se libera hasta que el proceso realmente termino (ADR-003),
     // sin importar si el job ya estaba CANCELED mientras corria.
@@ -334,6 +343,26 @@ void JobManager::kill_live_processes() {
 
 // Indica si queda algun proceso por recolectar.
 bool JobManager::has_live_processes() const { return !live_processes_.empty(); }
+
+// Registra una falla para el resumen de salud (RF-24), descartando lo que
+// ya quedo fuera de la ventana.
+void JobManager::record_failure() {
+    auto now = std::chrono::steady_clock::now();
+    recent_failures_.push_back(now);
+    while (!recent_failures_.empty() && now - recent_failures_.front() > kRecentFailuresWindow) {
+        recent_failures_.pop_front();
+    }
+}
+
+// Calcula el resumen de salud actual (RF-24).
+HealthSummary JobManager::health() const {
+    auto now = std::chrono::steady_clock::now();
+    std::size_t recent = 0;
+    for (const auto& t : recent_failures_) {
+        if (now - t <= kRecentFailuresWindow) ++recent;
+    }
+    return HealthSummary{live_processes_.size(), queue_.size(), recent};
+}
 
 // Consulta un job por id.
 // id: identificador del job.
