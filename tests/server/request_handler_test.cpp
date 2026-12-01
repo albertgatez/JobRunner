@@ -184,6 +184,25 @@ TEST_CASE("una solicitud sin 'version' se rechaza igual que una version incorrec
     REQUIRE(error_contains(resp, "version"));
 }
 
+// RF-24: resumen de salud del servicio.
+TEST_CASE("health reporta corriendo, en cola y fallos recientes", "[handler][health]") {
+    Fixture f;
+    auto resp = f.call({{"op", "health"}});
+    REQUIRE(resp["ok"] == true);
+    REQUIRE(resp["status"] == "running");
+    REQUIRE(resp["running"] == 0);
+    REQUIRE(resp["queued"] == 0);
+    REQUIRE(resp["recent_failures"] == 0);
+}
+
+TEST_CASE("health refleja un fallo de lanzamiento como fallo reciente", "[handler][health]") {
+    Fixture f;
+    f.launcher.fail_next_launches = 1;
+    f.call({{"op", "submit"}, {"command", "echo"}});  // falla al lanzar, FAILED
+    auto resp = f.call({{"op", "health"}});
+    REQUIRE(resp["recent_failures"] == 1);
+}
+
 TEST_CASE("toda respuesta valida incluye el campo 'version'", "[handler][version]") {
     Fixture f;
     auto resp = f.call({{"op", "list"}});
