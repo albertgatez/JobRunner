@@ -5,15 +5,15 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Advertencias estrictas acordadas en ADR-001 (RNF-19).
+# Advertencias estrictas acordadas en ADR-001 (RNF-19)
 add_compile_options(-Wall -Wextra -Wpedantic)
 
 option(JOBRUNNER_BUILD_TESTS "Construir las pruebas automatizadas (Catch2)" ON)
 
 include(FetchContent)
 
-# --- Dependencias (ADR-001): nlohmann/json y Catch2, con versión fijada -----
-# Si el sistema ya las tiene instaladas se usan; si no, se descargan.
+# Dependencias (ADR-001): nlohmann/json y Catch2, con versión fijada 
+# Si el sistema ya las tiene instaladas se usan; si no, se descargan
 find_package(nlohmann_json 3.11 QUIET)
 if(NOT nlohmann_json_FOUND)
   FetchContent_Declare(nlohmann_json
@@ -23,8 +23,8 @@ if(NOT nlohmann_json_FOUND)
   FetchContent_MakeAvailable(nlohmann_json)
 endif()
 
-# --- SQLite (ADR-004): biblioteca del sistema o, si no estan sus cabeceras
-# (paquete sqlite-devel / libsqlite3-dev), la amalgamacion oficial fijada.
+# SQLite (ADR-004): biblioteca del sistema o, si no estan sus cabeceras
+# (paquete sqlite-devel / libsqlite3-dev), la amalgamacion oficial fijada
 find_package(SQLite3 QUIET)
 if(NOT SQLite3_FOUND)
   FetchContent_Declare(sqlite_amalgamation
@@ -34,14 +34,14 @@ if(NOT SQLite3_FOUND)
   add_library(sqlite3_bundled STATIC ${sqlite_amalgamation_SOURCE_DIR}/sqlite3.c)
   target_include_directories(sqlite3_bundled SYSTEM PUBLIC ${sqlite_amalgamation_SOURCE_DIR})
   # Servidor de un solo hilo (ADR-003) y sin extensiones cargables: no
-  # necesita pthread ni libdl. -w: el codigo de SQLite no es nuestro.
+  # necesita pthread ni libdl. -w: el codigo de SQLite no es nuestro
   target_compile_definitions(sqlite3_bundled PRIVATE
     SQLITE_THREADSAFE=0 SQLITE_OMIT_LOAD_EXTENSION)
   target_compile_options(sqlite3_bundled PRIVATE -w)
   add_library(SQLite::SQLite3 ALIAS sqlite3_bundled)
 endif()
 
-# --- Núcleo del sistema (todo menos los puntos de entrada) -------------------
+# Núcleo del sistema (todo menos los puntos de entrada) 
 add_library(jobrunner_core STATIC
   src/common/logger.cpp
   src/domain/job.cpp
@@ -63,7 +63,7 @@ target_link_libraries(jobrunner-server PRIVATE jobrunner_core)
 add_executable(jobrunner-cli src/client/main.cpp src/protocol/frame_codec.cpp)
 target_link_libraries(jobrunner-cli PRIVATE nlohmann_json::nlohmann_json)
 
-# --- Pruebas automatizadas (RNF-20): `ctest` desde el directorio de build ----
+# Pruebas automatizadas (RNF-20): `ctest` desde el directorio de build 
 if(JOBRUNNER_BUILD_TESTS)
   enable_testing()
 
@@ -89,8 +89,10 @@ if(JOBRUNNER_BUILD_TESTS)
     tests/protocol/frame_codec_test.cpp
     tests/server/request_handler_test.cpp
     tests/network/connection_test.cpp
+    tests/network/cidr_allowlist_test.cpp
+    tests/network/tcp_listener_test.cpp
     tests/process/posix_process_launcher_test.cpp)
-  # "domain/...", "fakes/..." y "support/..." se incluyen desde src/ y tests/.
+  # "domain/...", "fakes/..." y "support/..." se incluyen desde src/ y tests/
   target_include_directories(jobrunner_tests PRIVATE src tests)
   find_package(Threads REQUIRED)
   target_link_libraries(jobrunner_tests PRIVATE
@@ -99,7 +101,7 @@ if(JOBRUNNER_BUILD_TESTS)
   include(Catch)
   # Cada TEST_CASE corre en su propio proceso: Reactor bloquea senales con
   # sigprocmask y una prueba no debe contaminar a otra. El TIMEOUT evita que
-  # una regresion (p. ej. un hijo que ignora SIGTERM) cuelgue la suite.
+  # una regresion (p. ej. un hijo que ignora SIGTERM) cuelgue la suite
   catch_discover_tests(jobrunner_tests PROPERTIES TIMEOUT 30)
 
 endif()
