@@ -18,6 +18,7 @@
 #include "../domain/sqlite_job_store.hpp"           // Persistencia en SQLite (ADR-004)
 #include "../domain/job_manager.hpp"                // Orquestador de jobs
 #include "../io/reactor.hpp"                        // Event loop (epoll+signalfd)
+#include "../network/cidr_allowlist.hpp"             // Redes permitidas para TCP (ADR-009)
 #include "../network/connection.hpp"                // Conexión por cliente
 #include "../network/tcp_listener.hpp"               // Acepta en TCP (acceso remoto, ADR-008)
 #include "../network/unix_socket_listener.hpp"      // Acepta en socket Unix
@@ -46,6 +47,11 @@ struct ServerOptions {
     // RNF-12: nunca "0.0.0.0" por defecto, el equipo debe pedirlo explícitamente.
     std::string tcp_bind = "127.0.0.1";
     std::uint16_t tcp_port = 0;
+
+    // Redes/direcciones permitidas para TCP (ADR-009, RF-20). Vacio por
+    // defecto: sin entradas, ninguna conexion remota se acepta (valor por
+    // defecto seguro, RNF-12/RNF-13), aunque --tcp-port este activo.
+    std::vector<std::string> allowed_networks;
 };
 
 // Muestra la ayuda de uso del servidor.
@@ -64,6 +70,11 @@ void print_usage(std::ostream& out) {
            "                      (desactivado por defecto; RNF-12)\n"
            "  --tcp-bind IP       interfaz donde escuchar por TCP (por defecto 127.0.0.1;\n"
            "                      usar la IP de la LAN/VPN autorizada para acceso remoto)\n"
+           "  --allow-network CIDR  direccion o rango IPv4 permitido para TCP (ej.\n"
+           "                      192.168.1.50 o 192.168.1.0/24); repetible. Sin ninguna\n"
+           "                      entrada, ningun cliente remoto se acepta aunque\n"
+           "                      --tcp-port este activo (valor por defecto seguro,\n"
+           "                      RNF-12/RNF-13, ADR-009)\n"
            "  -h, --help          muestra esta ayuda\n";
 }
 
@@ -86,6 +97,9 @@ ServerOptions parse_options(int argc, char** argv) {
         } else if (arg == "--tcp-bind") {
             if (i + 1 >= argc) throw std::invalid_argument("--tcp-bind requiere una direccion IP");
             opts.tcp_bind = argv[++i];
+        } else if (arg == "--allow-network") {
+            if (i + 1 >= argc) throw std::invalid_argument("--allow-network requiere un CIDR");
+            opts.allowed_networks.emplace_back(argv[++i]);
         } else if (arg.starts_with("-")) {
             throw std::invalid_argument("opción desconocida: " + std::string(arg));
         } else {
@@ -226,10 +240,29 @@ int run_server(const ServerOptions& opts) {
     // autorizada se pasa --tcp-bind con la IP de esa interfaz (ADR-009).
     std::unique_ptr<TcpListener> tcp_listener;
     if (opts.tcp_port != 0) {
+        // ADR-009 (RF-20, RNF-12/RNF-13): se construye la allowlist antes de
+        // abrir el listener. Un CIDR mal formado en la configuracion aborta
+        // el arranque con un mensaje claro, en vez de fallar en silencio.
+        CidrAllowlist allowlist;
+        for (const auto& cidr : opts.allowed_networks) {
+            allowlist.add(cidr);
+        }
+
+        auto on_rejected = [&logger](std::string origin) {
+            logger.info("conexion TCP rechazada (fuera de la allowlist): " + origin);
+        };
+
         tcp_listener = std::make_unique<TcpListener>(reactor, opts.tcp_bind, opts.tcp_port,
-                                                       on_client_accepted);
+                                                       on_client_accepted, std::move(allowlist),
+                                                       on_rejected);
         logger.info("acceso remoto TCP habilitado en " + opts.tcp_bind + ":" +
-                    std::to_string(opts.tcp_port));
+                    std::to_string(opts.tcp_port) + " (" +
+                    std::to_string(opts.allowed_networks.size()) + " red(es) permitida(s))");
+        if (opts.allowed_networks.empty()) {
+            logger.info(
+                "advertencia: --tcp-port esta activo pero no hay ninguna red permitida "
+                "(--allow-network); ninguna conexion remota sera aceptada");
+        }
     }
 
     // Registra manejador para Ctrl+C (SIGINT). Cuando se recibe:

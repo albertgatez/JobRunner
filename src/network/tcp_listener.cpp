@@ -27,11 +27,14 @@ void set_nonblocking(int fd) {
 // port: puerto TCP.
 // on_accept: callback al aceptar un cliente.
 TcpListener::TcpListener(Reactor& reactor, std::string bind_address, std::uint16_t port,
-                          AcceptCallback on_accept)
+                          AcceptCallback on_accept, CidrAllowlist allowlist,
+                          RejectCallback on_rejected)
     : reactor_(reactor),
       bind_address_(std::move(bind_address)),
       port_(port),
-      on_accept_(std::move(on_accept)) {
+      on_accept_(std::move(on_accept)),
+      allowlist_(std::move(allowlist)),
+      on_rejected_(std::move(on_rejected)) {
     listen_fd_ = ::socket(AF_INET, SOCK_STREAM, 0);
     if (listen_fd_ < 0) throw std::runtime_error(std::string("socket: ") + std::strerror(errno));
 
@@ -86,15 +89,25 @@ void TcpListener::on_connection_ready() {
             break;
         }
 
-        // Evita el efecto Nagle: las respuestas son pequenas y no se
-        // benefician de esperar a acumular mas bytes.
-        int nodelay = 1;
-        ::setsockopt(client_fd, IPPROTO_TCP, TCP_NODELAY, &nodelay, sizeof(nodelay));
-
         char ip_buf[INET_ADDRSTRLEN] = {};
         ::inet_ntop(AF_INET, &peer.sin_addr, ip_buf, sizeof(ip_buf));
         std::string origin =
             "tcp:" + std::string(ip_buf) + ":" + std::to_string(ntohs(peer.sin_port));
+
+        // ADR-009 (RF-20, RNF-12, RNF-13): se valida el origen ANTES de leer
+        // ningun byte del cliente. Sin entradas en la allowlist, nada se
+        // permite (valor por defecto seguro) — por eso esta comparacion va
+        // primero, no al final.
+        if (!allowlist_.allows(peer.sin_addr)) {
+            ::close(client_fd);
+            if (on_rejected_) on_rejected_(origin);
+            continue;
+        }
+
+        // Evita el efecto Nagle: las respuestas son pequenas y no se
+        // benefician de esperar a acumular mas bytes.
+        int nodelay = 1;
+        ::setsockopt(client_fd, IPPROTO_TCP, TCP_NODELAY, &nodelay, sizeof(nodelay));
 
         on_accept_(client_fd, origin);
     }
