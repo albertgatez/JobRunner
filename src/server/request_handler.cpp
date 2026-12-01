@@ -157,6 +157,19 @@ std::string RequestHandler::handle(const std::string& request_json,
             return finalize(resp);
         }
 
+        if (op == "health") {
+            // RF-24: resumen de salud del servicio, sin requerir ningun
+            // campo adicional en la solicitud.
+            auto h = manager_.health();
+            json resp;
+            resp["ok"] = true;
+            resp["status"] = "running";
+            resp["running"] = h.running;
+            resp["queued"] = h.queued;
+            resp["recent_failures"] = h.recent_failures;
+            return finalize(resp);
+        }
+
         if (op == "cancel") {
             if (!request.contains("id")) return error_response("falta 'id'");
             JobId id = request["id"].get<JobId>();

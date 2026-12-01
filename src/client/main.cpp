@@ -150,6 +150,7 @@ void print_usage() {
               << "     jobrunner-cli <endpoint> status <id>\n"
               << "     jobrunner-cli <endpoint> list [estado]\n"
               << "     jobrunner-cli <endpoint> cancel <id>\n"
+              << "     jobrunner-cli <endpoint> health\n"
               << "\n"
               << "  <endpoint>  ruta de socket Unix (local) o host:puerto (remoto, RF-18)\n";
 }
@@ -208,6 +209,10 @@ int main(int argc, char** argv) {  // argc: cantidad de argumentos, argv: valore
         }
         request["op"] = "cancel";
         request["id"] = std::strtoull(argv[3], nullptr, 10);  // id: convertir string a uint64
+
+    } else if (op == "health") {
+        // health no requiere argumentos adicionales (RF-24)
+        request["op"] = "health";
 
     } else {
         // Operación desconocida
