@@ -1,0 +1,10 @@
+# Uso de IA — 2026-12-01 — ignorar SIGPIPE en todo el proceso (alternativa a DEF-01)
+
+- Instrumento/herramienta: Claude (Claude Code)
+- Objetivo: Elegir cómo evitar que el servidor muera por `SIGPIPE` (DEF-01).
+- Resultado recibido: Dos alternativas equivalentes a primera vista: llamar `signal(SIGPIPE, SIG_IGN)` al arrancar el servidor, o usar `send(..., MSG_NOSIGNAL)` en `Connection`. La IA las presentó como intercambiables.
+- Revisión realizada: Se revisó qué hereda un proceso hijo después de `fork()` y `execvp()`. Una señal con disposición `SIG_IGN` **sigue ignorada** en el programa nuevo tras `execvp()`; solo las señales con un manejador propio vuelven a su acción por defecto. Como el servidor lanza los Jobs con `fork()` + `execvp()` (`src/process/posix_process_launcher.cpp`), todos los Jobs arrancarían con `SIGPIPE` ignorada. El hijo restaura la **máscara** de señales bloqueadas (`sigprocmask`) antes de `execvp()`, pero no las **disposiciones**, así que no lo evita.
+- Cambios aplicados: Se rechazó `signal(SIGPIPE, SIG_IGN)`. Se habría podido compensar restaurando `SIGPIPE` a `SIG_DFL` en el hijo, pero eso agrega una regla más que mantener en el lanzador para un problema que es solo de los sockets del servidor. Se aplicó `MSG_NOSIGNAL`, que solo afecta a las escrituras del servidor en sus sockets y no cambia la disposición de señales que heredan los Jobs. La razón quedó documentada en INC-07.
+- Prueba añadida / verificación: Con `MSG_NOSIGNAL`, TC-008 pasa 40/40 y las pruebas de cancelación y terminación por señal (TC-005, TC-020, TC-021) siguen en PASS.
+- Aprendizaje: Con `SIGPIPE` ignorada, un Job como `yes | head -1` no termina por la señal cuando `head` cierra el tubo; recibe `EPIPE` y su comportamiento depende de cómo maneje ese error. Un cambio global de señales en el servidor altera el entorno de ejecución de los Jobs, que el usuario espera igual al de una terminal.
+- Resultado: RECHAZADO (razón técnica: `SIG_IGN` se hereda a través de `execvp()` y cambiaría el comportamiento de los Jobs)
