@@ -1,7 +1,7 @@
 # Arquitectura de JobRunner (J.U.A.N.)
 
-> **Alcance:** describe la arquitectura local implementada en Hito 2. El acceso remoto y el archivo de configuración siguen pendientes.
-> **Decisiones de origen:** [ADR-001](../decisions/ADR-001-Lenguaje_y_herramientas.md) (herramientas), [ADR-002](../decisions/ADR-002-Arquitectura.md) (arquitectura), [ADR-003](../decisions/ADR-003-Concurrencia.md) (concurrencia), [ADR-004](../decisions/ADR-004-Persistencia.md) (persistencia), [ADR-005](../decisions/ADR-005-Recuperacion.md) (recuperación) y [ADR-006](../decisions/ADR-006-Cancelacion.md) (cancelación). Este documento no las reemplaza: resume cómo quedaron en el código.
+> **Alcance:** describe la arquitectura implementada en la entrega final: operación local por socket Unix y operación remota por TCP dentro de una LAN o VPN, con control de acceso por red. La configuración se hace con argumentos de línea de comandos; no hay archivo de configuración.
+> **Decisiones de origen:** [ADR-001](../decisions/ADR-001-Lenguaje_y_herramientas.md) (herramientas), [ADR-002](../decisions/ADR-002-Arquitectura.md) (arquitectura), [ADR-003](../decisions/ADR-003-Concurrencia.md) (concurrencia), [ADR-004](../decisions/ADR-004-Persistencia.md) (persistencia), [ADR-005](../decisions/ADR-005-Recuperacion.md) (recuperación), [ADR-006](../decisions/ADR-006-Cancelacion.md) (cancelación), [ADR-007](../decisions/ADR-007-Saturacion_y_recursos.md) (saturación), [ADR-008](../decisions/ADR-008-Protocolo_de_comunicacion.md) (protocolo) y [ADR-009](../decisions/ADR-009-Seguridad_y_acceso_remoto.md) (seguridad y acceso remoto). Este documento no las reemplaza: resume cómo quedaron en el código.
 > **Documentos relacionados:** [Modelo de estados](modelo-de-estados.md).
 
 ## 1. Visión general
@@ -10,11 +10,12 @@ JobRunner es un sistema **cliente-servidor**. El servidor es un **monolito modul
 
 ```mermaid
 flowchart LR
-    CLI["jobrunner-cli<br/>(cliente)"] -- "Unix socket<br/>trama = 4 bytes + JSON" --> NET
+    CLI["jobrunner-cli<br/>(cliente local)"] -- "Unix socket<br/>trama = 4 bytes + JSON" --> NET
+    RCLI["jobrunner-cli<br/>(cliente en LAN/VPN)"] -- "TCP + allowlist<br/>misma trama" --> NET
 
     subgraph SRV["jobrunner-server (1 proceso, 1 hilo)"]
         direction TB
-        NET["Network/API<br/>UnixSocketListener · Connection<br/>FrameCodec · RequestHandler"]
+        NET["Network/API<br/>UnixSocketListener · TcpListener · CidrAllowlist<br/>Connection · FrameCodec · RequestHandler"]
         JM["Job Manager<br/>JobManager · Job"]
         STORE[("IJobStore<br/>SqliteJobStore")]
         PL["Process Manager<br/>IProcessLauncher<br/>PosixProcessLauncher"]
@@ -41,7 +42,7 @@ Dos ideas guían el diseño:
 
 | Módulo (ADR-002) | Clases | Ubicación | Responsabilidad |
 |---|---|---|---|
-| **Network/API** | `UnixSocketListener`, `Connection`, `FrameCodec`, `RequestHandler` | `src/network/`, `src/protocol/`, `src/server/request_handler.*` | Acepta clientes, arma y valida tramas, traduce JSON ↔ llamadas al dominio y responde. |
+| **Network/API** | `UnixSocketListener`, `TcpListener`, `CidrAllowlist`, `Connection`, `FrameCodec`, `RequestHandler` | `src/network/`, `src/protocol/`, `src/server/request_handler.*` | Acepta clientes locales (socket Unix) y remotos (TCP, solo desde redes permitidas), arma y valida tramas, traduce JSON ↔ llamadas al dominio y responde. |
 | **Event loop** | `Reactor` | `src/io/` | Único bucle del servidor: `epoll` para sockets, pipes y temporizadores; `signalfd` para `SIGCHLD`, `SIGINT` y `SIGTERM`. |
 | **Job Manager** | `JobManager`, `Job` | `src/domain/` | Reglas de negocio: validación, detección de duplicados, estados, cancelación. |
 | **Persistencia** | `IJobStore`, `SqliteJobStore` | `src/domain/` | Guarda Jobs y resultados en SQLite con actualizaciones transaccionales. `InMemoryJobStore` se conserva para pruebas. |
@@ -70,18 +71,22 @@ flowchart TB
 
 ## 4. Protocolo cliente-servidor
 
-- **Transporte:** Unix socket local (por defecto `/tmp/jobrunner.sock`). El servidor obtiene el origen del cliente con `SO_PEERCRED` (`"pid:N"`).
-- **Trama:** prefijo de **4 bytes big-endian** con la longitud, seguido de un JSON UTF-8. Tamaño máximo **1 MiB**; una trama mayor se rechaza.
+- **Transporte local:** socket Unix (por defecto `/tmp/jobrunner.sock`). El servidor obtiene el origen del cliente con `SO_PEERCRED` (`"pid:N"`).
+- **Transporte remoto:** TCP, solo si se arranca con `--tcp-port`. Escucha en `--tcp-bind` (por defecto `127.0.0.1`, nunca `0.0.0.0`) y `CidrAllowlist` valida el origen (`"tcp:<ip>:<puerto>"`) **antes de leer datos**; sin `--allow-network` no se acepta ningún cliente remoto. Los rechazos se registran ([ADR-009](../decisions/ADR-009-Seguridad_y_acceso_remoto.md)).
+- **Mismo protocolo en ambos transportes:** `Connection`, `FrameCodec` y `RequestHandler` no distinguen de dónde vino la conexión ([ADR-008](../decisions/ADR-008-Protocolo_de_comunicacion.md)).
+- **Trama:** prefijo de **4 bytes big-endian** con la longitud, seguido de un JSON UTF-8. Tamaño máximo **1 MiB**; una trama mayor cierra la conexión y el rechazo se registra con el origen.
+- **Versión:** toda solicitud lleva `"version": 1` y toda respuesta la incluye; una solicitud sin versión o con otra se rechaza explícitamente.
 - **Solicitudes** (campo `op`):
 
 | `op` | Campos | Respuesta |
 |---|---|---|
 | `submit` | comando y argumentos | `ok`, `job_id`, `was_duplicate` |
-| `status` | `id` | `ok`, `job` (id, comando, args, estado, `exit_code`, stdout, stderr) |
+| `status` | `id` | `ok`, `job` (id, comando, args, estado, `exit_code` o `exit_signal`, tiempos, stdout, stderr) |
 | `list` | `state` (opcional) | `ok`, `jobs` |
 | `cancel` | `id` | `ok` |
+| `health` | — | `ok`, `status`, `running`, `queued`, `recent_failures` |
 
-- **Errores:** toda solicitud inválida (JSON mal formado, falta `op`, comando vacío, id desconocido) devuelve `{"ok": false, "error": "..."}` y el servidor sigue operando.
+- **Errores:** toda solicitud inválida (JSON mal formado, versión incompatible, falta `op`, tipos incorrectos, comando vacío, id desconocido, cola llena) devuelve `{"ok": false, "error": "...", "version": 1}` y el servidor sigue operando.
 
 ## 5. Flujos principales
 
@@ -149,18 +154,19 @@ Justificación y alternativas descartadas: ver [ADR-003](../decisions/ADR-003-Co
 
 ## 7. Estado de implementación
 
-| Elemento | Estado | Nota |
-|---|---|---|
-| Network/API, `Reactor`, `JobManager`, Process Manager, Logging | Implementado | Hito 2, servicio local de un solo hilo |
-| Cola FIFO y límite de concurrencia | Implementado | Predeterminado: 3 Jobs en ejecución y hasta 10 en espera; exceder la capacidad rechaza el envío |
-| Persistencia | Implementado | SQLite en `./data/jobrunner.db` por defecto; se configura con `--data-dir` |
-| Recuperación tras reinicio | Implementado | Reencola `QUEUED` y marca `RUNNING` como `FAILED` después de limpiar restos verificados |
-| Cancelación con escalamiento | Parcial | `SIGTERM`, luego `SIGKILL` tras 5 s mientras el líder sigue activo; la limpieza de descendientes al terminar antes el líder requiere una prueba/corrección |
-| Cierre sin procesos huérfanos | Implementado | `SIGTERM`, espera hasta 5 s, `SIGKILL` y recolección |
-| Acceso remoto (LAN/VPN) y control de acceso | **Pendiente** | El transporte actual es un Unix socket local |
-| Archivo de configuración | **Pendiente** | Se usan argumentos de línea de comandos y valores predeterminados |
+| Elemento | Estado | Nota | Verificación |
+|---|---|---|---|
+| Network/API, `Reactor`, `JobManager`, Process Manager, Logging | Implementado | Servicio de un solo hilo; la bitácora registra eventos de cada Job, cancelaciones y rechazos sin exponer argumentos ni salidas | TC-001, TC-025, TC-026, TC-029 |
+| Cola FIFO y límite de concurrencia | Implementado | Predeterminado: 3 Jobs en ejecución y hasta 10 en espera; exceder la capacidad rechaza el envío | TC-002, TC-016 |
+| Persistencia | Implementado | SQLite en `./data/jobrunner.db` por defecto; se configura con `--data-dir` | TC-007, TC-022, TC-028 |
+| Recuperación tras reinicio | Implementado | Reencola `QUEUED` y marca `RUNNING` como `FAILED` después de limpiar restos verificados | TC-007, TC-022 |
+| Cancelación con escalamiento | Implementado, con una limitación | `SIGTERM` al grupo y `SIGKILL` tras 5 s mientras el líder sigue activo. Si el líder termina antes, no se comprueba si quedaron descendientes que ignoraron `SIGTERM` (ver [ADR-006](../decisions/ADR-006-Cancelacion.md)) | TC-005, TC-017, TC-021 |
+| Cierre sin procesos huérfanos | Implementado | `SIGTERM`, espera hasta 5 s, `SIGKILL` y recolección | TC-009, TC-020 |
+| Acceso remoto (LAN/VPN) y control de acceso | Implementado | TCP opcional (`--tcp-port`, `--tcp-bind`), lista de redes permitidas (`--allow-network`), validación del origen antes de leer datos | TC-010, TC-011, TC-019, TC-030 |
+| Protocolo versionado y salud del servicio | Implementado | Campo `version` obligatorio; operación `health` | TC-013, TC-023 |
+| Archivo de configuración | No implementado | No lo exige ningún requisito: RF-16 se cumple con argumentos de línea de comandos | TC-013 |
 
-Mientras estos elementos estén pendientes, los requisitos que dependen de ellos no pueden considerarse cumplidos (ver tabla de requisitos en ADR-002).
+El estado de cada requisito y su evidencia están en la [matriz de trazabilidad](../../verif/verification-plan/traceability-matrix.md).
 
 ## 8. Estructura del código
 
@@ -171,7 +177,7 @@ src/
 ├── domain/      Job, JobManager, IJobStore, SqliteJobStore
 ├── process/     IProcessLauncher, PosixProcessLauncher
 ├── io/          Reactor (epoll + signalfd; timerfd a través del launcher)
-├── network/     UnixSocketListener, Connection
+├── network/     UnixSocketListener, TcpListener, CidrAllowlist, Connection
 ├── protocol/    FrameCodec
 └── common/      Logger
 tests/           Pruebas Catch2, por módulo, y dobles de prueba (fakes)
@@ -180,4 +186,4 @@ verif/           Casos de prueba, scripts de sistema y evidencia
 
 ## 9. Evolución prevista
 
-La evolución pendiente incluye transporte remoto, control de acceso y archivo de configuración. Cualquier separación de módulos en procesos distintos requiere un Change Request (ADR-002).
+Las posibles extensiones fuera del alcance de esta entrega son: cifrado y autenticación de clientes para el transporte TCP (ver [modelo de amenazas](../modelo-de-amenazas.md)), un archivo de configuración, IPv6, y la comprobación de descendientes al cancelar cuando el líder termina antes del plazo. Cualquiera de ellas, y cualquier separación de módulos en procesos distintos, requiere un Change Request (ADR-002).

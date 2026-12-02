@@ -2,7 +2,7 @@
 
 | Campo          | Valor                                                                                 |
 | -------------- | ---------------------------------------------------------------------------------------- |
-| Estado         | Parcialmente implementado (framing y JSON ya implementados sobre Unix socket; TCP y versionado pendientes) |
+| Estado         | Implementado y verificado (framing, JSON, transporte Unix y TCP, versionado; TC-010, TC-012, TC-019, TC-023) |
 | Fecha          | 2026-10-28                                                                             |
 | Autor          | Equipo JUAN                                                                             |
 | Req. afectados | RF-18, RF-19, RF-21, RF-22, RNF-14, RNF-24, RNF-32                                      |
@@ -97,10 +97,13 @@ Se mantiene lo ya implementado: **TCP (sobre Unix socket local hoy, extendido a 
 | Framing por longitud (`FrameCodec`), tolerante a lecturas/escrituras parciales | Implementado (Hito 1) |
 | Payload JSON, traducido por `RequestHandler`                          | Implementado (Hito 1) |
 | Transporte local (`UnixSocketListener`)                               | Implementado (Hito 1) |
-| `TcpListener` (transporte remoto, misma interfaz de `AcceptCallback`) | Pendiente (Hito 3)   |
-| Origen de cliente vía `getpeername()` para conexiones TCP             | Pendiente (Hito 3)   |
-| Campo `"version"` en el envelope de request/response                 | Pendiente (Hito 2)   |
-| Rechazo explícito de versión incompatible, con registro en bitácora  | Pendiente (Hito 2)   |
+| `TcpListener` (transporte remoto, misma interfaz de `AcceptCallback`) | Implementado (entrega final); verificado en TC-010 |
+| Origen de cliente `"tcp:<ip>:<puerto>"` para conexiones TCP           | Implementado: se obtiene de la dirección que devuelve `accept4()`, equivalente a `getpeername()` |
+| Campo `"version"` en el envelope de request/response                 | Implementado (entrega final); verificado en TC-023 |
+| Rechazo explícito de versión incompatible, con registro en bitácora  | Implementado (entrega final); verificado en TC-023 y TC-026 |
+| Registro del rechazo de tramas mayores a 1 MiB                        | Implementado (entrega final, DEF-03); verificado en TC-027 |
+
+> **Diferencias con la decisión original:** el transporte TCP solo acepta IPv4 (`AF_INET`); `AF_INET6` no se implementó. El mensaje de versión incompatible es `"version de protocolo no soportada (se espera 1)"`.
 
 ## Consecuencias
 

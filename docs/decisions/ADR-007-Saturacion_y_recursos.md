@@ -2,7 +2,7 @@
 
 | Campo          | Valor                                                                                   |
 | -------------- | ------------------------------------------------------------------------------------------ |
-| Estado         | Parcialmente implementado (rechazo por cola llena ya existe; límites adicionales pendientes) |
+| Estado         | Parcialmente implementado: cola, tamaño de trama y red con rechazo y registro; `max_clients` y `max_output_bytes` no implementados |
 | Fecha          | 2026-10-28                                                                               |
 | Autor          | Equipo JUAN                                                                               |
 | Req. afectados | RF-03, RF-23, RF-25, RNF-06, RNF-07, RNF-29, RNF-33                                       |
@@ -84,13 +84,19 @@ En todos los casos: ningún límite bloquea el hilo único del event loop (ADR-0
 
 | Elemento                                                                      | Estado             |
 | -------------------------------------------------------------------------------- | ------------------- |
-| Rechazo explícito por cola llena (`max_queue_size`)                            | Implementado (Hito 2) |
-| Registro en bitácora del rechazo por cola llena                                | Implementado (Hito 2) |
-| Límite configurable de clientes conectados simultáneamente (`max_clients`)     | Pendiente (Hito 2/3) |
-| Rechazo explícito y registro al exceder `max_clients`                          | Pendiente (Hito 2/3) |
-| Límite configurable de salida acumulada por Job (`max_output_bytes`)           | Pendiente (Hito 2)  |
-| Truncado de salida con registro, sin afectar el estado final del Job          | Pendiente (Hito 2)  |
-| Resumen de salud administrativo (RF-24: activos, en cola, errores recientes)  | Pendiente (Hito 2)  |
+| Rechazo explícito por cola llena (`max_queue_size`)                            | Implementado (Hito 2); verificado en TC-016 y TC-027 |
+| Registro en bitácora del rechazo por cola llena                                | Implementado (Hito 2); verificado en TC-027 |
+| Rechazo y registro de tramas mayores a 1 MiB                                   | Implementado (entrega final, DEF-03); verificado en TC-012 y TC-027 |
+| Rechazo y registro de conexiones TCP fuera de la red permitida                 | Implementado (entrega final, ADR-009); verificado en TC-011 y TC-027 |
+| Resumen de salud administrativo (RF-24: activos, en cola, errores recientes)  | Implementado (entrega final); verificado en TC-013 |
+| Límite configurable de clientes conectados simultáneamente (`max_clients`)     | No implementado |
+| Rechazo explícito y registro al exceder `max_clients`                          | No implementado |
+| Límite configurable de salida acumulada por Job (`max_output_bytes`)           | No implementado |
+| Truncado de salida con registro, sin afectar el estado final del Job          | No implementado |
+
+> **Revisión contra TC-016 y TC-024 (entrega final):** TC-016 verifica el rechazo explícito por cola llena (RF-25, RNF-29). TC-024 verifica que, bajo carga (200 Jobs y 400 conexiones abiertas y cerradas de golpe), el servidor vuelve a sus descriptores iniciales, no deja procesos y su memoria se estabiliza (RNF-33). Ninguno de los dos cubre `max_clients` ni `max_output_bytes`, porque no existen.
+>
+> **Riesgo aceptado para esta entrega:** sin `max_clients`, un cliente autorizado puede abrir muchas conexiones; el número queda limitado por el máximo de descriptores del proceso, y el acceso remoto solo se permite desde redes autorizadas (ADR-009, `docs/modelo-de-amenazas.md` §3). Sin `max_output_bytes`, un Job con salida muy grande la acumula completa en memoria y en la base, y su `list` puede superar el límite de 1 MiB por mensaje (limitación documentada en el manual de usuario). Implementar cualquiera de los dos límites después del candidato de entrega requiere un Change Request (regla de alcance del documento 6).
 
 ## Consecuencias
 

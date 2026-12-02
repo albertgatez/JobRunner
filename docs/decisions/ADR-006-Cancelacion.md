@@ -2,7 +2,7 @@
 
 | Campo          | Valor                                                                           |
 | -------------- | ------------------------------------------------------------------------------- |
-| Estado         | Implementado (Hito 2; pruebas específicas de cancelación pendientes)             |
+| Estado         | Implementado y verificado (TC-005, TC-017, TC-021); dos limitaciones documentadas |
 | Fecha          | 2026-10-28                                                                      |
 | Autor          | Equipo JUAN                                                                     |
 | Req. afectados | RF-10, RF-26, RF-29, RF-30, RNF-09, RNF-30, RNF-33, RNF-34                      |
@@ -94,13 +94,22 @@ Se adopta la **Alternativa 3**. Al cancelar un Job en `RUNNING`:
 | Timeout de escalamiento                                                                    | Implementado: parámetro interno; 5 s por defecto, sin opción CLI |
 | Envío de `SIGKILL` al grupo si vence el timeout y el líder sigue activo                    | Implementado (Hito 2) |
 | Cancelación del temporizador cuando `on_child_exit` ocurre antes del timeout               | Implementado (Hito 2) |
-| Detección/terminación de descendientes vivos si el líder sale antes del timeout             | Pendiente: actualmente el timer se cancela al recolectar al líder |
+| Detección/terminación de descendientes vivos si el líder sale antes del timeout             | No implementado (limitación documentada): el timer se cancela al recolectar al líder |
 | Registro en bitácora del escalamiento a `SIGKILL`                                          | Implementado (Hito 2) |
-| Persistencia de la señal final en `exit_signal` para Jobs ya cancelados                    | Pendiente: `on_child_exit` conserva `CANCELED` y no actualiza ese campo |
+| Registro en bitácora de la cancelación solicitada por el cliente                           | Implementado (entrega final, DEF-04) |
+| Persistencia de la señal final en `exit_signal` para Jobs ya cancelados                    | No implementado (limitación documentada): `on_child_exit` conserva `CANCELED` y no actualiza ese campo |
 
-> **Implementación (Hito 2):** la cancelación solicitada por el cliente usa `timerfd` registrado en el `Reactor`; el valor predeterminado es 5 s. El cierre controlado también aplica `SIGTERM`, espera hasta 5 s y escala a `SIGKILL`, usando `Reactor::poll_once` para seguir recolectando hijos tras detener el event loop. El timeout no tiene aún una opción de configuración en la línea de comandos.
+> **Implementación:** la cancelación solicitada por el cliente usa `timerfd` registrado en el `Reactor`; el valor predeterminado es 5 s. El cierre controlado también aplica `SIGTERM`, espera hasta 5 s y escala a `SIGKILL`, usando `Reactor::poll_once` para seguir recolectando hijos tras detener el event loop. El timeout no tiene una opción de configuración en la línea de comandos.
 
-> **Evidencia y limitaciones pendientes:** TC-009 verifica el escalamiento durante el cierre controlado, pero no sustituye una prueba de regresión específica para la cancelación solicitada por un cliente. En esa ruta, si el líder termina antes del timeout, su callback cancela el temporizador sin comprobar si quedaron descendientes vivos. Además, el código actual no persiste `exit_signal` después de que un Job ya pasó a `CANCELED`; por ello, el punto 6 de la decisión aún no está cumplido por completo.
+> **Evidencia:** la cancelación solicitada por un cliente tiene ahora pruebas específicas:
+>
+> - **TC-005**: cancelar en cola y en ejecución, idempotencia, y un Job que ignora `SIGTERM` recibe `SIGKILL` (el grupo desapareció a los 5.1 s).
+> - **TC-017**: dos cancelaciones simultáneas del mismo Job no producen estados contradictorios.
+> - **TC-021**: el escalamiento a `SIGKILL` ocurre entre 4 y 8 s después del `cancel` y queda en la bitácora.
+> - **TC-009**: escalamiento durante el cierre controlado.
+> - Catch2 `[cancel]`, incluida la regresión `[DEF-04]`.
+>
+> **Limitaciones que siguen vigentes:** si el líder termina antes del timeout, su callback cancela el temporizador sin comprobar si quedaron descendientes que ignoraron `SIGTERM` (la ruta de cierre del servidor sí los termina). Además, `exit_signal` no se persiste para un Job que ya pasó a `CANCELED`; el manual de usuario lo documenta. Por ello, el punto 6 de la decisión se cumple solo de forma parcial.
 
 ## Consecuencias
 

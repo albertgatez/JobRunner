@@ -30,10 +30,10 @@ registro es para incidentes de operación/revisión.
 
 | Incidente | Estado | Qué falta |
 | --- | --- | --- |
-| [INC-01 — Proceso zombie](01-proceso-zombie.md) | EN INVESTIGACIÓN | Prueba de regresión |
+| [INC-01 — Proceso zombie](01-proceso-zombie.md) | CERRADO | Nada (regresión en `verif/scripts/inc-01.sh`) |
 | [INC-02 — Jobs huérfanos al apagar](02-jobs-huerfanos-al-apagar.md) | CERRADO | Nada |
 | [INC-03 — Sockets heredados por los jobs](03-sockets-heredados-por-jobs.md) | CERRADO | Nada |
 | [INC-04 — Pruebas rotas en `main`](04-pruebas-rotas-en-main.md) | CERRADO | Nada |
-| [INC-05 — `Makefile` con espacios](05-makefile-sin-tabuladores.md) | EN INVESTIGACIÓN | Ejecutar `make` en `main` |
-| [INC-06 — Finales de línea mezclados](06-finales-de-linea-mezclados.md) | EN INVESTIGACIÓN | Decisión del equipo |
+| [INC-05 — `Makefile` con espacios](05-makefile-sin-tabuladores.md) | CERRADO | Nada (`make` corregido: faltaba `tcp_listener.cpp`) |
+| [INC-06 — Finales de línea mezclados](06-finales-de-linea-mezclados.md) | CERRADO | Nada (`.gitattributes` con `eol=lf`) |
 | [INC-07 — SIGPIPE al responder a un cliente que cerró su lectura](07-sigpipe-al-responder.md) | CERRADO | Nada (DEF-01 en la matriz de trazabilidad) |
