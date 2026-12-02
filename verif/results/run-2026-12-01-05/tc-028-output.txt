@@ -1,0 +1,14 @@
+== TC-028 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: prueba Catch2 [RNF-06] (500 registros en SqliteJobStore)
+[OK]   la prueba Catch2 [RNF-06] pasa
+== Paso 2: 500 Jobs reales por el CLI (20 cupos; reintenta si la cola está llena)
+Jobs enviados: 500 (reintentos por cola llena: 0)
+[OK]   el servidor cerró con código 0
+== Paso 3: reiniciar sobre la misma base y validar cada registro
+registros: 500; con problemas: 0
+[OK]   tras reiniciar hay 500 registros
+[OK]   los 500 registros conservan id, comando, argumentos, estado, código, salida y tiempos
+status 250 con 500 registros: 8 ms
+[OK]   status responde en menos de 1000 ms con 500 registros (8 ms)
+== Comprobaciones ejecutadas: 5 (esperadas: 5) | fallos: 0
+RESULTADO TC-028: PASS

@@ -27,15 +27,17 @@ La matriz debe mantenerse actualizada durante el desarrollo y utilizarse como re
 | Campo | Valor |
 | ----- | ----- |
 | Run ID | `run-2026-12-01-02` |
-| Commit evaluado | `c4edbfb` + correcciones sin commit de DEF-01 (`src/network/connection.cpp`) y DEF-02 (`src/domain/job_manager.cpp`), con sus pruebas, rama `docs-verificacion` |
+| Commit evaluado | Código de `7ac6255` (correcciones de DEF-01 y DEF-02), probado antes del commit sobre `c4edbfb` |
 | Fecha | 2026-12-01 |
 | Entorno | Ubuntu en WSL2, usuario sin privilegios de root, CMake + GCC (C++20) |
 | Pruebas Catch2 | 121/121 PASS (`unit-tests-all.txt`), incluida la regresión `[DEF-01]` |
 | Casos de sistema | TC-001 a TC-023 ejecutados; todos PASS (TC-015 parcial: falta la demo del paso 3) |
 | Corrida complementaria | `run-2026-12-01-03` (commit `6e6e49a`, mismo código que `7ac6255`): TC-008 y TC-020 tras ajustar las tramas inválidas de `tc-008.sh`; ambos PASS |
+| Regresión completa con correcciones | `run-2026-12-01-05` (commit `f40d4d1` + correcciones de DEF-03, DEF-04, DEF-05 e INC-03): build limpio sin advertencias, Catch2 126/126 y TC-001 a TC-034 PASS (TC-015 parcial: falta la demo del paso 3) |
+| Corrida de casos nuevos | `run-2026-12-01-04` (commit `f40d4d1`, mismo código que `7ac6255`): TC-024 a TC-034. PASS: TC-024, 025, 028, 029, 031, 032 y 033. FAIL: TC-026 (DEF-04), TC-027 (DEF-03), TC-030 (INC-03) y TC-034 (DEF-05) |
 | Corrida anterior | `run-2026-12-01-01` (`c4edbfb` sin corrección): igual, salvo TC-008 FAIL 38/40 por DEF-01 |
 
-Salvo que se indique otra cosa, toda la evidencia de esta matriz está en `verif/results/run-2026-12-01-02/`, con archivos `tc-0XX-*` por caso.
+Salvo que se indique otra cosa, la evidencia de TC-001 a TC-023 está en `verif/results/run-2026-12-01-02/` y la de TC-024 a TC-034 en `verif/results/run-2026-12-01-04/`, con archivos `tc-0XX-*` por caso.
 
 ---
 
@@ -74,7 +76,7 @@ Mínimo cubrir los **requisitos funcionales** obligatorios (RF-01 - RF-24).
 | RF-01  | Aceptar comando/programa y argumentos y devolver un ID único de Job               | Alta      | TEST   | TC-001         | `verif/results/run-2026-12-01-02/tc-001-*`  | PASS      | —                 |
 | RF-02  | Validar solicitudes vacías, malformadas o no autorizadas y devolver mensaje útil | Alta      | TEST   | TC-001         | `verif/results/run-2026-12-01-02/tc-001-*`  | PASS      | —                 |
 | RF-03  | Encolar Jobs cuando no existe capacidad inmediata de ejecución                    | Alta      | TEST   | TC-002         | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
-| RF-04  | Ejecutar Jobs en procesos independientes sin bloquear nuevas solicitudes          | Alta      | TEST   | TC-025         | `verif/results/<run-id>/tc-025-*`           | Pendiente | TC-025 por crear. Evidencia parcial: TC-002 (los Jobs corren en procesos propios y el servidor sigue aceptando solicitudes). |
+| RF-04 | Ejecutar Jobs en procesos independientes sin bloquear nuevas solicitudes | Alta | TEST | TC-025 | `verif/results/run-2026-12-01-04/tc-025-*` | PASS | 8/8: tres Jobs en procesos y grupos propios; con los cupos llenos, `submit`/`status`/`list`/`health` responden en menos de 10 ms. |
 | RF-05  | Respetar el límite configurable de Jobs simultáneos                              | Alta      | TEST   | TC-002         | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
 
 ### 4.2 Ciclo de vida y control
@@ -94,7 +96,7 @@ Mínimo cubrir los **requisitos funcionales** obligatorios (RF-01 - RF-24).
 | RF-11  | Capturar stdout y stderr por separado y permitir consultarlos                 | Alta      | TEST   | TC-006  | `verif/results/run-2026-12-01-02/tc-006-*` | PASS      | —                 |
 | RF-12  | Conservar metadata y resultados mínimos después de reiniciar el servicio      | Alta      | TEST   | TC-007  | `verif/results/run-2026-12-01-02/tc-007-*` | PASS      | —                 |
 | RF-13  | Recuperar el estado persistido y marcar coherentemente los Jobs interrumpidos | Alta      | TEST   | TC-007  | `verif/results/run-2026-12-01-02/tc-007-*` | PASS      | —                 |
-| RF-14  | Registrar eventos y errores operativos con timestamp y Job ID                 | Alta      | TEST   | TC-026  | `verif/results/<run-id>/tc-026-*`          | Pendiente | TC-026 por crear. Las bitácoras `*-server.log` de esta corrida ya muestran timestamp y `job=N`. |
+| RF-14 | Registrar eventos y errores operativos con timestamp y Job ID | Alta | TEST | TC-026 | `verif/results/run-2026-12-01-05/tc-026-*` | PASS | DEF-04 corregido: la cancelación se registra con el id del Job (8/8). Antes FAIL en `run-2026-12-01-04`. |
 
 ### 4.4 Operación y configuración
 
@@ -118,7 +120,7 @@ Mínimo cubrir los **requisitos funcionales** obligatorios (RF-01 - RF-24).
 
 | Req ID | Descripción breve                                                                | Prioridad | Método | Caso(s) | Evidencia                                  | Resultado | Defecto/Excepción |
 | ------ | -------------------------------------------------------------------------------- | --------- | ------ | ------- | ------------------------------------------ | --------- | ----------------- |
-| RF-23  | Rechazar y registrar solicitudes que excedan los límites configurados            | Alta      | TEST   | TC-027  | `verif/results/<run-id>/tc-027-*`          | Pendiente | TC-027 por crear. Evidencia parcial: TC-016 (cola llena) y TC-012 (frame > 1 MiB). |
+| RF-23 | Rechazar y registrar solicitudes que excedan los límites configurados | Alta | TEST | TC-027 | `verif/results/run-2026-12-01-05/tc-027-*` | PASS | DEF-03 corregido: la trama de más de 1 MiB se rechaza y se registra con el origen (7/7). Antes FAIL en `run-2026-12-01-04`. |
 | RF-24  | Proporcionar resumen de salud (activo, en ejecución, en cola, errores recientes) | Media     | TEST   | TC-013  | `verif/results/run-2026-12-01-02/tc-013-*` | PASS      | También Catch2 `[handler][health]`. |
 
 ### 4.7 Casos límite y concurrencia (RF-25 – RF-30)
@@ -147,7 +149,7 @@ Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 | RNF-03 | Operar normalmente sin privilegios de root                        | Alta      | TEST              | TC-014  | `verif/results/run-2026-12-01-02/tc-014-*`  | PASS      | —                 |
 | RNF-04 | Mantener al menos 3 Jobs simultáneos con límite configurado en 3  | Alta      | TEST              | TC-002  | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
 | RNF-05 | Consultar estado en ≤ 1 s con 100 Jobs almacenados                | Media     | TEST              | TC-004  | `verif/results/run-2026-12-01-02/tc-004-*`  | PASS      | Tiempos en `tc-004-tiempos.txt`. |
-| RNF-06 | Soportar al menos 500 registros de Jobs sin pérdida de metadata   | Alta      | TEST              | TC-028  | `verif/results/<run-id>/tc-028-*`           | Pendiente | TC-028 por crear. |
+| RNF-06 | Soportar al menos 500 registros de Jobs sin pérdida de metadata | Alta | TEST | TC-028 | `verif/results/run-2026-12-01-04/tc-028-*` | PASS | 5/5: 500 Jobs reales sin pérdida de metadatos tras reiniciar; también Catch2 `[sqlite][RNF-06]`. |
 | RNF-07 | No iniciar más procesos que el límite de concurrencia             | Alta      | TEST              | TC-002  | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
 
 ### 5.2 Confiabilidad y seguridad
@@ -161,25 +163,25 @@ Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 | RNF-12 | No escuchar en interfaces públicas por defecto                         | Crítica   | INSPECTION / TEST     | TC-011         | `verif/results/run-2026-12-01-02/tc-011-*`             | PASS      | —                 |
 | RNF-13 | Limitar acceso remoto a localhost, subredes privadas autorizadas o VPN | Crítica   | TEST                  | TC-011         | `verif/results/run-2026-12-01-02/tc-011-*`             | PASS      | —                 |
 | RNF-14 | Validar longitud y formato de todos los mensajes de red                | Alta      | TEST                  | TC-012         | `verif/results/run-2026-12-01-02/tc-012-*`, `run-2026-12-01-03/tc-008-*`             | PASS      | TC-008 paso 5: JSON malformado, `op` desconocida e `id`/`args` con tipo incorrecto se rechazan con mensaje propio; trama > 1 MiB cierra la conexión. También Catch2 `[codec]` y `[handler][invalid]`. |
-| RNF-15 | No exponer secretos ni configuración sensible en los registros         | Alta      | INSPECTION / TEST     | TC-029         | `verif/results/<run-id>/tc-029-*`                      | Pendiente | TC-029 por crear. Hay una revisión manual previa en `docs/modelo-de-amenazas.md` §2. |
-| RNF-16 | Aplicar mínimo privilegio y documentar el modelo de amenazas básico    | Alta      | ANALYSIS / INSPECTION | TC-030         | `verif/results/<run-id>/tc-030-*`                      | Pendiente | TC-030 por crear. Insumo existente: `docs/modelo-de-amenazas.md` y TC-014 (sin root). |
+| RNF-15 | No exponer secretos ni configuración sensible en los registros | Alta | INSPECTION / TEST | TC-029 | `verif/results/run-2026-12-01-04/tc-029-*` | PASS | 6/6: argumentos, salidas, entorno y solicitudes con secretos no aparecen en la bitácora; inspección de las 24 llamadas al logger. |
+| RNF-16 | Aplicar mínimo privilegio y documentar el modelo de amenazas básico | Alta | ANALYSIS / INSPECTION | TC-030 | `verif/results/run-2026-12-01-05/tc-030-*` | PASS | INC-03 corregido: los Jobs ya no heredan sockets del servidor (9/9). Antes FAIL en `run-2026-12-01-04`. |
 
 ### 5.3 Mantenibilidad y calidad
 
 | Req ID | Descripción breve                                                    | Prioridad | Método            | Caso(s) | Evidencia                          | Resultado | Defecto/Excepción |
 | ------ | -------------------------------------------------------------------- | --------- | ----------------- | ------- | ---------------------------------- | --------- | ----------------- |
-| RNF-17 | Código modular, con responsabilidades identificables y sin monolitos | Alta      | INSPECTION        | TC-031  | `verif/results/<run-id>/tc-031-*`  | Pendiente | TC-031 por crear. |
-| RNF-18 | Documentar interfaces públicas y decisiones relevantes               | Alta      | INSPECTION        | TC-031  | `verif/results/<run-id>/tc-031-*`  | Pendiente | TC-031 por crear. Insumo: ADR-001 a ADR-009. |
-| RNF-19 | Compilar sin advertencias nuevas bajo las opciones acordadas         | Alta      | TEST / INSPECTION | TC-032  | `verif/results/<run-id>/tc-032-*`  | Pendiente | TC-032 por crear. Evidencia preliminar: `run-2026-12-01-02/build-limpio.txt`, build limpio con `-Wall -Wextra -Wpedantic` y 0 advertencias. |
-| RNF-20 | Ejecutar las pruebas automatizadas con un único comando documentado  | Alta      | TEST              | TC-033  | `verif/results/<run-id>/tc-033-*`  | Pendiente | TC-033 por crear. Evidencia preliminar: `ctest --test-dir build` da 121/121 en `run-2026-12-01-02/unit-tests-all.txt`. |
+| RNF-17 | Código modular, con responsabilidades identificables y sin monolitos | Alta | INSPECTION | TC-031 | `verif/results/run-2026-12-01-04/tc-031-*` | PASS | 8/8: 8 módulos; el archivo más grande tiene 394 líneas. |
+| RNF-18 | Documentar interfaces públicas y decisiones relevantes | Alta | INSPECTION | TC-031 | `verif/results/run-2026-12-01-04/tc-031-*` | PASS | 8/8: cabeceras comentadas, ADR-001 a ADR-009 completos, protocolo y comandos en el manual. |
+| RNF-19 | Compilar sin advertencias nuevas bajo las opciones acordadas | Alta | TEST / INSPECTION | TC-032 | `verif/results/run-2026-12-01-04/tc-032-*` | PASS | 4/4: build desde cero con `-Wall -Wextra -Wpedantic -Werror`, 0 advertencias. |
+| RNF-20 | Ejecutar las pruebas automatizadas con un único comando documentado | Alta | TEST | TC-033 | `verif/results/run-2026-12-01-04/tc-033-*` | PASS | 4/4: `ctest --test-dir build --output-on-failure` (documentado en el README) da 121/121. |
 
 ### 5.4 Observabilidad y usabilidad
 
 | Req ID | Descripción breve                                                    | Prioridad | Método            | Caso(s) | Evidencia                                  | Resultado | Defecto/Excepción |
 | ------ | -------------------------------------------------------------------- | --------- | ----------------- | ------- | ------------------------------------------ | --------- | ----------------- |
 | RNF-21 | Errores con operación, causa y acción sugerida cuando sea posible    | Media     | TEST / INSPECTION | TC-015  | `verif/results/run-2026-12-01-02/tc-015-*` | PASS      | Paso 2 de TC-015. |
-| RNF-22 | La bitácora permite correlacionar una solicitud con su Job           | Alta      | TEST              | TC-026  | `verif/results/<run-id>/tc-026-*`          | Pendiente | TC-026 por crear. |
-| RNF-23 | Un tercero instala, inicia, envía y consulta un Job solo con la guía | Alta      | DEMO              | TC-015  | `verif/results/<run-id>/TC-015/demo.txt`   | Pendiente | Falta el paso 3 de TC-015 (demo con un tercero). Además, `README.md` y `USER_MANUAL.md` aún dicen que no hay acceso remoto. |
+| RNF-22 | La bitácora permite correlacionar una solicitud con su Job | Alta | TEST | TC-026 | `verif/results/run-2026-12-01-05/tc-026-*` | PASS | DEF-04 corregido: una solicitud `cancel` queda en la bitácora con su Job (8/8). Antes FAIL en `run-2026-12-01-04`. |
+| RNF-23 | Un tercero instala, inicia, envía y consulta un Job solo con la guía | Alta      | DEMO              | TC-015  | `verif/results/<run-id>/TC-015/demo.txt`   | Pendiente | Falta el paso 3 de TC-015 (demo con un tercero). La guía ya está al día: `README.md` y `USER_MANUAL.md` documentan la operación local y remota. |
 
 ### 5.5 Calidad de red
 
@@ -199,8 +201,8 @@ Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 | RNF-30 | No dejar procesos huérfanos tras un cierre o falla                                   | Alta      | TEST                  | TC-009, TC-020 | `verif/results/run-2026-12-01-02/{tc-009-*,tc-020-*}` | PASS      | —                 |
 | RNF-31 | Recuperación que distingue pendientes, terminados e interrumpidos                    | Alta      | TEST                  | TC-007, TC-022 | `verif/results/run-2026-12-01-02/{tc-007-*,tc-022-*}` | PASS      | —                 |
 | RNF-32 | Versión de protocolo y rechazo explícito de mensajes incompatibles                   | Alta      | TEST                  | TC-023         | `verif/results/run-2026-12-01-02/tc-023-*`            | PASS      | —                 |
-| RNF-33 | Pruebas de estrés que demuestren liberación de memoria, procesos, archivos y sockets | Alta      | TEST / ANALYSIS       | TC-024         | `verif/results/<run-id>/tc-024-*`                     | Pendiente | TC-024 por crear (definido en el Plan de Verificación). |
-| RNF-34 | Decisiones de seguridad, consistencia o recuperación con análisis de riesgo y prueba | Alta      | INSPECTION / ANALYSIS | TC-034         | `verif/results/<run-id>/tc-034-*`                     | Pendiente | TC-034 por crear. Insumo: ADR-003 a ADR-009 y `docs/modelo-de-amenazas.md`. |
+| RNF-33 | Pruebas de estrés que demuestren liberación de memoria, procesos, archivos y sockets | Alta | TEST / ANALYSIS | TC-024 | `verif/results/run-2026-12-01-04/tc-024-*` | PASS | 11/11: tras dos lotes de 100 Jobs y 200 conexiones, descriptores iguales al inicio (11), sin hijos ni zombies, +628 KiB entre lotes. |
+| RNF-34 | Decisiones de seguridad, consistencia o recuperación con análisis de riesgo y prueba | Alta | INSPECTION / ANALYSIS | TC-034 | `verif/results/run-2026-12-01-05/tc-034-*` | PASS | DEF-05 corregido: los 7 ADR de seguridad, consistencia o recuperación citan sus pruebas (4/4). Antes FAIL en `run-2026-12-01-04`. |
 
 ---
 
@@ -208,17 +210,34 @@ Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 
 | ID | Descripción | Requisitos afectados | Evidencia | Estado |
 | -- | ----------- | -------------------- | --------- | ------ |
-| DEF-01 | Si un cliente cierra su lado de lectura antes de recibir la respuesta, el servidor muere por SIGPIPE (código 141) y el Job en ejecución se ve afectado. `Connection` escribía con `::write()` sin `MSG_NOSIGNAL` y el proceso no ignora SIGPIPE. Ya aparecía en `run-2026-11-04-0038`. | RF-22, RNF-08 | Antes: `verif/results/run-2026-12-01-01/tc-008-output.txt` (FAIL). Después: `verif/results/run-2026-12-01-02/tc-008-output.txt` (PASS) | **Corregido** en `run-2026-12-01-02`: `Connection::on_writable()` usa `send(..., MSG_NOSIGNAL)`; EPIPE solo cierra esa conexión. Regresión Catch2 `[connection][DEF-01]` (`def-01-regresion.txt`). TC-008 pasa 40/40. Registrado como [INC-07](../../docs/incidents/07-sigpipe-al-responder.md). Falta hacer commit de la corrección. |
-| DEF-02 | Un Job terminado por una señal guardaba `exit_code` = `-1` (marcador interno del lanzador), aunque el manual y el modelo del Job (`src/domain/job.hpp`) indican que `exit_code` es `null` si no hubo salida normal. Detectado en TC-006, paso 6. | RF-07 | Antes: `verif/results/run-2026-12-01-01/tc-006-output.txt` (`exit_code` = `-1`). Después: `verif/results/run-2026-12-01-02/tc-006-output.txt` (comprobación 18 en `[OK]`) | **Corregido**: `JobManager::on_child_exit()` guarda `exit_code` solo si no hubo señal. Prueba Catch2 en `tests/test_job_manager.cpp`. Falta hacer commit. |
+| DEF-01 | Si un cliente cierra su lado de lectura antes de recibir la respuesta, el servidor muere por SIGPIPE (código 141) y el Job en ejecución se ve afectado. `Connection` escribía con `::write()` sin `MSG_NOSIGNAL` y el proceso no ignora SIGPIPE. Ya aparecía en `run-2026-11-04-0038`. | RF-22, RNF-08 | Antes: `verif/results/run-2026-12-01-01/tc-008-output.txt` (FAIL). Después: `verif/results/run-2026-12-01-02/tc-008-output.txt` (PASS) | **Corregido** en `run-2026-12-01-02`: `Connection::on_writable()` usa `send(..., MSG_NOSIGNAL)`; EPIPE solo cierra esa conexión. Regresión Catch2 `[connection][DEF-01]` (`def-01-regresion.txt`). TC-008 pasa 40/40. Registrado como [INC-07](../../docs/incidents/07-sigpipe-al-responder.md). Corrección en `7ac6255`. |
+| DEF-02 | Un Job terminado por una señal guardaba `exit_code` = `-1` (marcador interno del lanzador), aunque el manual y el modelo del Job (`src/domain/job.hpp`) indican que `exit_code` es `null` si no hubo salida normal. Detectado en TC-006, paso 6. | RF-07 | Antes: `verif/results/run-2026-12-01-01/tc-006-output.txt` (`exit_code` = `-1`). Después: `verif/results/run-2026-12-01-02/tc-006-output.txt` (comprobación 18 en `[OK]`) | **Corregido**: `JobManager::on_child_exit()` guarda `exit_code` solo si no hubo señal. Prueba Catch2 en `tests/test_job_manager.cpp`. Corrección en `7ac6255`. |
+| DEF-03 | Una trama que declara más de 1 MiB se rechaza cerrando la conexión, pero el rechazo no queda en la bitácora: `Connection::on_readable()` atrapa la excepción de `FrameCodec` y cierra sin registrar. | RF-23 | `verif/results/run-2026-12-01-04/tc-027-output.txt` | **Corregido** en `run-2026-12-01-05`: `Connection` avisa el motivo del rechazo y `main.cpp` lo registra con el origen. Regresión Catch2 `[connection][DEF-03]`; TC-027 pasa 7/7. |
+| DEF-04 | Una cancelación pedida por el usuario no queda en la bitácora: `JobManager::cancel()` no escribe nada, así que un Job cancelado en cola no deja ninguna línea y uno en ejecución solo deja `job finalizado (codigo -1)`. | RF-14, RNF-22 | `verif/results/run-2026-12-01-04/tc-026-output.txt` | **Corregido** en `run-2026-12-01-05`: `JobManager::cancel()` registra la cancelación de Jobs en cola y en ejecución. Regresión Catch2 `[cancel][DEF-04]`; TC-026 pasa 8/8. |
+| DEF-05 | ADR-004, ADR-005, ADR-007, ADR-008 y ADR-009 documentan riesgos pero no citan la prueba que verifica la decisión. | RNF-34 | `verif/results/run-2026-12-01-04/tc-034-analisis.txt` | **Corregido** en `run-2026-12-01-05`: sección `## Verificación` en ADR-004, 005, 007, 008 y 009. TC-034 pasa 4/4. |
+| INC-03 | Los Jobs heredan el socket de escucha Unix y las conexiones Unix aceptadas, creados sin `SOCK_CLOEXEC` (el socket de escucha TCP tampoco lo usa). Registrado en `docs/incidents/03-sockets-heredados-por-jobs.md`. | RNF-16 | `verif/results/run-2026-12-01-04/tc-030-fds-del-job.txt` | **Corregido y CERRADO** en `run-2026-12-01-05`: `SOCK_CLOEXEC` en ambos sockets de escucha y en `accept4()` de `UnixSocketListener`. Regresión Catch2 `[listener][INC-03]`; TC-030 pasa 9/9. |
 
 ---
 
-## 7. Casos planeados sin crear
+## 7. Casos agregados en la entrega final
 
-Los siguientes casos están asignados en esta matriz pero todavía no existen en `verif/test-cases/`. TC-024 está definido en el Plan de Verificación; TC-025 a TC-034 son nuevos y deben agregarse al Plan.
+TC-024 a TC-034 se crearon y ejecutaron en `run-2026-12-01-04`; tras las correcciones, todos pasan en `run-2026-12-01-05`. TC-024 está definido en el Plan de Verificación; TC-025 a TC-034 son nuevos y deben agregarse al Plan.
 
-| Caso | Requisitos |
-| ---- | ---------- |
+| Caso | Requisitos | Resultado |
+| ---- | ---------- | --------- |
+| TC-024 | RNF-33 | PASS |
+| TC-025 | RF-04 | PASS |
+| TC-026 | RF-14, RNF-22 | PASS (antes FAIL por DEF-04, corregido) |
+| TC-027 | RF-23 | PASS (antes FAIL por DEF-03, corregido) |
+| TC-028 | RNF-06 | PASS |
+| TC-029 | RNF-15 | PASS |
+| TC-030 | RNF-16 | PASS (antes FAIL por INC-03, corregido) |
+| TC-031 | RNF-17, RNF-18 | PASS |
+| TC-032 | RNF-19 | PASS |
+| TC-033 | RNF-20 | PASS |
+| TC-034 | RNF-34 | PASS (antes FAIL por DEF-05, corregido) |
+
+---- | ---------- |
 | TC-024 | RNF-33 |
 | TC-025 | RF-04 |
 | TC-026 | RF-14, RNF-22 |
@@ -265,11 +284,11 @@ Los cambios de alcance deberán quedar registrados mediante el mecanismo de Chan
 
 | Categoría      | Total requisitos | Con caso asignado | Con caso existente y ejecutado | PASS   | FAIL  | Pendiente | Verificado (PASS) |
 | -------------- | ---------------: | ----------------: | -----------------------------: | -----: | ----: | --------: | ----------------: |
-| Funcionales    |               30 |                30 |                             27 |     27 |     0 |         3 |               90% |
-| No funcionales |               34 |                34 |                             24 |     22 |     0 |        12 |               65% |
-| **Total**      |           **64** |            **64** |                         **51** | **49** | **0** |    **15** |           **77%** |
+| Funcionales    |               30 |                30 |                             30 |     30 |     0 |         0 |              100% |
+| No funcionales |               34 |                34 |                             34 |     32 |     0 |         2 |               94% |
+| **Total**      |           **64** |            **64** |                         **64** | **62** | **0** |     **2** |           **97%** |
 
-> "Con caso asignado" es trazabilidad documental: incluye los casos planeados de la sección 7. "Verificado" solo cuenta los requisitos con resultado PASS en la corrida `run-2026-12-01-02`. RNF-23 y RNF-26 tienen caso ejecutado, pero siguen pendientes porque falta la demostración.
+> "Verificado" solo cuenta los requisitos con resultado PASS. La regresión completa `run-2026-12-01-05` pasa TC-001 a TC-034 con las correcciones de DEF-03, DEF-04, DEF-05 e INC-03. RNF-23 y RNF-26 tienen caso ejecutado, pero siguen pendientes porque falta la demostración con personas.
 
 ---
 
@@ -280,8 +299,8 @@ Antes de la entrega final se deberá verificar:
 - [x]  Todos los RF obligatorios tienen al menos un método de verificación.
 - [x]  Todos los RNF obligatorios tienen al menos un método de verificación.
 - [x]  Todos los requisitos tienen al menos un caso asociado.
-- [ ]  Todos los casos tienen evidencia almacenada. *(faltan TC-024 a TC-034 y la demo de TC-015)*
-- [x]  Los resultados `FAIL` tienen un defecto o excepción asociado. *(no hay FAIL; DEF-01 corregido)*
+- [ ]  Todos los casos tienen evidencia almacenada. *(falta la demo de TC-015)*
+- [x]  Los resultados `FAIL` tienen un defecto o excepción asociado. *(no hay FAIL; DEF-01 a DEF-05 e INC-03 corregidos)*
 - [x]  Los resultados `BLOCKED` tienen una justificación. *(no hay BLOCKED)*
 - [x]  No existen requisitos obligatorios sin trazabilidad.
 - [x]  No existen casos de verificación sin requisitos asociados.

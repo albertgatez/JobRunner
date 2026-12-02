@@ -1,0 +1,14 @@
+2026-12-01T19:48:56 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.Xrcwe8yx9N/jobrunner.db
+2026-12-01T19:48:56 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:48:56 [INFO] JobRunner escuchando en /tmp/jobrunner-tc025.sock
+2026-12-01T19:48:57 [INFO] job=1 job recibido: sh
+2026-12-01T19:48:57 [INFO] job=1 job en ejecucion (pid 170532)
+2026-12-01T19:48:57 [INFO] job=2 job recibido: sleep
+2026-12-01T19:48:57 [INFO] job=2 job en ejecucion (pid 170538)
+2026-12-01T19:48:57 [INFO] job=3 job recibido: sleep
+2026-12-01T19:48:57 [INFO] job=3 job en ejecucion (pid 170544)
+2026-12-01T19:48:57 [INFO] job=4 job recibido: sleep
+2026-12-01T19:48:57 [INFO] job=4 job encolado, en espera de cupo
+2026-12-01T19:48:57 [INFO] job=1 job cancelado por solicitud (SIGTERM al pid 170532)
+2026-12-01T19:48:57 [INFO] job=1 job finalizado (codigo -1)
+2026-12-01T19:48:57 [INFO] job=4 job en ejecucion (pid 170584)

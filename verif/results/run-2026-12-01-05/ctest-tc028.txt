@@ -1,0 +1,5 @@
+Filters: [RNF-06]
+Randomness seeded to: 1473812327
+===============================================================================
+All tests passed (501 assertions in 1 test case)
+

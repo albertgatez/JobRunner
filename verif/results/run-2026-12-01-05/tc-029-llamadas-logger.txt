@@ -1,0 +1,27 @@
+src/domain/job_manager.cpp:71:        logger_.info("solicitud duplicada detectada, reutilizando job", result.job_id);
+src/domain/job_manager.cpp:80:        logger_.info("solicitud rechazada: cola llena");
+src/domain/job_manager.cpp:86:    logger_.info("job recibido: " + command, id);
+src/domain/job_manager.cpp:94:        logger_.info("job encolado, en espera de cupo", id);
+src/domain/job_manager.cpp:133:    logger_.info("job en ejecucion (pid " + std::to_string(pid) + ")", id);
+src/domain/job_manager.cpp:147:    logger_.error(diagnostic, id);
+src/domain/job_manager.cpp:204:    logger_.info("job finalizado (codigo " + std::to_string(exit_code) + ")", id);
+src/domain/job_manager.cpp:243:        logger_.info("job cancelado por solicitud (estaba en cola)", id);
+src/domain/job_manager.cpp:258:                logger_.info("el proceso no termino tras SIGTERM, enviando SIGKILL al pid " +
+src/domain/job_manager.cpp:268:    logger_.info(job->pid ? "job cancelado por solicitud (SIGTERM al pid " +
+src/domain/job_manager.cpp:303:        logger_.info(std::string(kInterruptedDiagnostic) + ", marcado FAILED" +
+src/domain/job_manager.cpp:316:        logger_.info("job reencolado tras reinicio", job.id);
+src/domain/job_manager.cpp:320:    logger_.info("recuperacion completada: " + std::to_string(report.requeued) +
+src/domain/job_manager.cpp:341:        logger_.info(std::string(kShutdownDiagnostic) + " (SIGTERM al pid " +
+src/domain/job_manager.cpp:351:        logger_.info("el proceso no termino tras SIGTERM, enviando SIGKILL al pid " +
+src/server/request_handler.cpp:95:        logger_.info("solicitud rechazada: version de protocolo no soportada (cliente: " +
+src/server/main.cpp:152:    logger.info("base de datos: " + db_path);
+src/server/main.cpp:155:        logger.info("base de datos reiniciada (--reset-db): " + std::to_string(removed) +
+src/server/main.cpp:234:                logger.info("solicitud rechazada: " + reason + " (cliente: " + origin + ")");
+src/server/main.cpp:256:            logger.info("conexion TCP rechazada (fuera de la allowlist): " + origin);
+src/server/main.cpp:262:        logger.info("acceso remoto TCP habilitado en " + opts.tcp_bind + ":" +
+src/server/main.cpp:266:            logger.info(
+src/server/main.cpp:281:        logger.info("señal de apagado recibida, dejando de aceptar trabajos nuevos");
+src/server/main.cpp:291:        logger.info("señal de apagado recibida, dejando de aceptar trabajos nuevos");
+src/server/main.cpp:299:    logger.info("JobRunner escuchando en " + socket_path);
+src/server/main.cpp:326:        logger.error("quedaron procesos sin recolectar al cerrar el servidor");
+src/server/main.cpp:330:    logger.info("JobRunner detenido");

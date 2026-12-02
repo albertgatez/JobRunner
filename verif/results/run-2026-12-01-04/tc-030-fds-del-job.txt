@@ -1,0 +1,7 @@
+total 0
+lr-x------  1 santi santi 64 Dec  1 19:11 0 -> /dev/null
+l-wx------  1 santi santi 64 Dec  1 19:11 1 -> pipe:[82359]
+lrwx------+ 1 santi santi 64 Dec  1 19:11 10 -> socket:[82356]
+lrwx------+ 1 santi santi 64 Dec  1 19:11 11 -> socket:[82357]
+l-wx------  1 santi santi 64 Dec  1 19:11 2 -> pipe:[82360]
+lrwx------  1 santi santi 64 Dec  1 19:11 7 -> /dev/ptmx

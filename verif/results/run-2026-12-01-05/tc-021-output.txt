@@ -1,0 +1,11 @@
+== TC-021 run-id=run-2026-12-01-05 commit=f40d4d1
+== Ejecutando tc-005.sh (TC-021 es el paso 6 de ese script)
+tc-005.sh terminó con código 0 (ver verif/results/run-2026-12-01-05/tc-021-tc-005-output.txt)
+[OK]   se identificó el proceso del Job que ignora SIGTERM
+[OK]   se reporta CANCELED de inmediato (sin esperar el escalamiento)
+[OK]   2 s después el grupo sigue vivo (ignoró SIGTERM)
+[OK]   el escalamiento a SIGKILL ocurre entre 4 y 8 s después del cancel
+[OK]   la bitácora registra el SIGKILL del Job
+[OK]   el Job termina en CANCELED, no en un estado intermedio
+== Comprobaciones ejecutadas: 6 (esperadas: 6) | fallos: 0
+RESULTADO TC-021: PASS

@@ -1,0 +1,15 @@
+== TC-012 run-id=run-2026-12-01-05 commit=f40d4d1
+== Caso A: fragmentación byte a byte (RNF-24)
+respuesta: {"jobs":[],"ok":true,"version":1}
+[OK]   el servidor reensambla el frame fragmentado
+== Caso B: frame que declara más de 1 MiB (RNF-14)
+respuesta cruda: b''
+[OK]   no hay respuesta (la conexión se cierra sin procesar)
+[OK]   el servidor sigue vivo tras el frame sobredimensionado
+== Caso C: desconexión a medias de un submit (RF-21, RF-22)
+list tras desconexión a medias: {"jobs":[],"ok":true,"version":1}
+[OK]   el segundo cliente recibe una respuesta válida
+[OK]   no se creó ningún Job a partir de la solicitud truncada
+[OK]   el servidor sigue vivo tras la desconexión a medias
+== Comprobaciones ejecutadas: 6 (esperadas: 6) | fallos: 0
+RESULTADO TC-012: PASS

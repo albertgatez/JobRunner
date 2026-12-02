@@ -1,0 +1,10 @@
+2026-12-01T19:47:46 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.JJDzJ0XXaz/jobrunner.db
+2026-12-01T19:47:46 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:47:46 [INFO] JobRunner escuchando en /tmp/jobrunner-tc009.sock
+2026-12-01T19:47:46 [INFO] job=1 job recibido: bash
+2026-12-01T19:47:46 [INFO] job=1 job en ejecucion (pid 167162)
+2026-12-01T19:47:46 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:47:46 [INFO] job=1 cancelado por cierre del servicio (SIGTERM al pid 167162)
+2026-12-01T19:47:51 [INFO] job=1 el proceso no termino tras SIGTERM, enviando SIGKILL al pid 167162
+2026-12-01T19:47:51 [INFO] job=1 job finalizado (codigo -1)
+2026-12-01T19:47:51 [INFO] JobRunner detenido

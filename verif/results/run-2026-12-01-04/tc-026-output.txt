@@ -1,0 +1,42 @@
+== TC-026 run-id=run-2026-12-01-04 commit=f40d4d1
+== Paso 1: Jobs que terminan en cada estado
+ids: SUCCEEDED=1 FAILED=2 CANCELED=3
+== Paso 2: solicitud duplicada y solicitud rechazada
+primer envío: {"job_id":4,"ok":true,"version":1,"was_duplicate":false}
+reenvío: {"job_id":4,"ok":true,"version":1,"was_duplicate":true}
+versión incorrecta: {"error":"version de protocolo no soportada (se espera 1)","ok":false,"version":1}
+--- bitácora ---
+2026-12-01T19:12:42 [INFO] base de datos: /home/santi/.tmp-entrega/tmp/tmp.m1YOPWQ5dC/jobrunner.db
+2026-12-01T19:12:42 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:12:42 [INFO] JobRunner escuchando en /tmp/jobrunner-tc026.sock
+2026-12-01T19:12:42 [INFO] job=1 job recibido: echo
+2026-12-01T19:12:42 [INFO] job=1 job en ejecucion (pid 131089)
+2026-12-01T19:12:42 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T19:12:42 [INFO] job=2 job recibido: sh
+2026-12-01T19:12:42 [INFO] job=2 job en ejecucion (pid 131095)
+2026-12-01T19:12:42 [INFO] job=2 job finalizado (codigo 3)
+2026-12-01T19:12:43 [INFO] job=3 job recibido: sleep
+2026-12-01T19:12:43 [INFO] job=3 job en ejecucion (pid 131101)
+2026-12-01T19:12:43 [INFO] job=3 job finalizado (codigo -1)
+2026-12-01T19:12:43 [INFO] job=4 job recibido: sleep
+2026-12-01T19:12:43 [INFO] job=4 job en ejecucion (pid 131124)
+2026-12-01T19:12:43 [INFO] job=4 solicitud duplicada detectada, reutilizando job
+2026-12-01T19:12:43 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:131129)
+2026-12-01T19:12:43 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:12:43 [INFO] job=4 cancelado por cierre del servicio (SIGTERM al pid 131124)
+2026-12-01T19:12:43 [INFO] job=4 job finalizado (codigo -1)
+2026-12-01T19:12:43 [INFO] JobRunner detenido
+----------------
+== Paso 3: formato de cada línea
+[OK]   toda línea empieza con marca temporal y nivel
+== Paso 4: cada Job deja su ciclo de vida con su id (RF-14)
+[OK]   Job 1: recibido, en ejecución y finalizado con su id
+[OK]   Job 2 (FAILED): el código de salida 3 queda en la bitácora
+[OK]   los eventos del Job 1 aparecen en orden (recibido < ejecución < finalizado)
+[FAIL] la cancelación del Job 3 queda registrada con su id
+== Paso 5: correlación solicitud → Job (RNF-22)
+[OK]   el reenvío devuelve el mismo Job marcado como duplicado
+[OK]   la bitácora asocia el reenvío con el Job 4
+[OK]   la solicitud rechazada queda registrada con su origen
+== Comprobaciones ejecutadas: 8 (esperadas: 8) | fallos: 1
+RESULTADO TC-026: FAIL

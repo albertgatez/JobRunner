@@ -1,0 +1,13 @@
+== TC-033 run-id=run-2026-12-01-04 commit=f40d4d1
+== Paso 1: el comando está documentado en el README
+66:ctest --test-dir build --output-on-failure
+[OK]   README.md documenta 'ctest --test-dir build'
+== Paso 2: ejecutar ese único comando
+100% tests passed, 0 tests failed out of 121
+
+Total Test time (real) =   3.38 sec
+[OK]   el comando termina con código 0 (0)
+[OK]   pasan el 100% de las pruebas (121 en total)
+[OK]   el comando ejecuta todas las pruebas Catch2 (más de 100)
+== Comprobaciones ejecutadas: 4 (esperadas: 4) | fallos: 0
+RESULTADO TC-033: PASS

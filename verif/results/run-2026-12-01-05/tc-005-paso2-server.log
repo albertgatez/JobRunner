@@ -1,0 +1,25 @@
+2026-12-01T19:48:36 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.JNY6TgCR3G/jobrunner.db
+2026-12-01T19:48:36 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:48:36 [INFO] JobRunner escuchando en /tmp/jobrunner-tc005.sock
+2026-12-01T19:48:36 [INFO] job=1 job recibido: sleep
+2026-12-01T19:48:36 [INFO] job=1 job en ejecucion (pid 168761)
+2026-12-01T19:48:37 [INFO] job=2 job recibido: sleep
+2026-12-01T19:48:37 [INFO] job=2 job encolado, en espera de cupo
+2026-12-01T19:48:37 [INFO] job=3 job recibido: sleep
+2026-12-01T19:48:37 [INFO] job=3 job encolado, en espera de cupo
+2026-12-01T19:48:37 [INFO] job=2 job cancelado por solicitud (estaba en cola)
+2026-12-01T19:48:37 [INFO] job=1 job cancelado por solicitud (SIGTERM al pid 168761)
+2026-12-01T19:48:37 [INFO] job=1 job finalizado (codigo -1)
+2026-12-01T19:48:37 [INFO] job=3 job en ejecucion (pid 168816)
+2026-12-01T19:48:37 [INFO] job=3 job cancelado por solicitud (SIGTERM al pid 168816)
+2026-12-01T19:48:37 [INFO] job=3 job finalizado (codigo -1)
+2026-12-01T19:48:37 [INFO] job=4 job recibido: echo
+2026-12-01T19:48:37 [INFO] job=4 job en ejecucion (pid 168849)
+2026-12-01T19:48:37 [INFO] job=4 job finalizado (codigo 0)
+2026-12-01T19:48:37 [INFO] job=5 job recibido: bash
+2026-12-01T19:48:37 [INFO] job=5 job en ejecucion (pid 168886)
+2026-12-01T19:48:38 [INFO] job=5 job cancelado por solicitud (SIGTERM al pid 168886)
+2026-12-01T19:48:43 [INFO] job=5 el proceso no termino tras SIGTERM, enviando SIGKILL al pid 168886
+2026-12-01T19:48:43 [INFO] job=5 job finalizado (codigo -1)
+2026-12-01T19:48:43 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:48:43 [INFO] JobRunner detenido

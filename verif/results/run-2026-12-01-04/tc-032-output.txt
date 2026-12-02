@@ -1,0 +1,11 @@
+== TC-032 run-id=run-2026-12-01-04 commit=f40d4d1
+== Paso 1: opciones acordadas en CMakeLists.txt
+9:add_compile_options(-Wall -Wextra -Wpedantic)
+[OK]   CMakeLists.txt activa -Wall -Wextra -Wpedantic
+== Paso 2: build limpio con -Werror
+código del build: 0; advertencias: 0 (ver tc-032-build.log)
+[OK]   el build desde cero con -Werror termina sin errores
+[OK]   el build no emite ninguna advertencia
+[OK]   se generaron jobrunner-server, jobrunner-cli y jobrunner_tests
+== Comprobaciones ejecutadas: 4 (esperadas: 4) | fallos: 0
+RESULTADO TC-032: PASS

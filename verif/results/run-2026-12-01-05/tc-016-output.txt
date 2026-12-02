@@ -1,0 +1,227 @@
+== TC-016 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: 11 jobs (1 corriendo + 10 en cola, max_queue_size por defecto) deben aceptarse
+job 1: {
+  "job_id": 1,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 2: {
+  "job_id": 2,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 3: {
+  "job_id": 3,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 4: {
+  "job_id": 4,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 5: {
+  "job_id": 5,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 6: {
+  "job_id": 6,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 7: {
+  "job_id": 7,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 8: {
+  "job_id": 8,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 9: {
+  "job_id": 9,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 10: {
+  "job_id": 10,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+job 11: {
+  "job_id": 11,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+[OK]   los 11 jobs se aceptaron con job_id consecutivo
+== Paso 2: el job 12 se rechaza por cola llena
+job 12: {
+  "error": "cola llena (10 jobs en espera), intenta mas tarde",
+  "ok": false,
+  "version": 1
+}
+[OK]   el job 12 se rechaza con el mensaje exacto de cola llena
+[OK]   la bitácora registra el rechazo
+== Paso 3: list sigue mostrando solo 11 jobs
+list: {
+  "jobs": [
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 1,
+      "received_at": "2026-12-02T01:48:23.904Z",
+      "started_at": "2026-12-02T01:48:23.906Z",
+      "state": "RUNNING",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 2,
+      "received_at": "2026-12-02T01:48:23.941Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 3,
+      "received_at": "2026-12-02T01:48:23.970Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 4,
+      "received_at": "2026-12-02T01:48:24.000Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 5,
+      "received_at": "2026-12-02T01:48:24.029Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 6,
+      "received_at": "2026-12-02T01:48:24.056Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 7,
+      "received_at": "2026-12-02T01:48:24.085Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 8,
+      "received_at": "2026-12-02T01:48:24.113Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 9,
+      "received_at": "2026-12-02T01:48:24.139Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 10,
+      "received_at": "2026-12-02T01:48:24.168Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "30"
+      ],
+      "command": "sleep",
+      "id": 11,
+      "received_at": "2026-12-02T01:48:24.195Z",
+      "state": "QUEUED",
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "ok": true,
+  "version": 1
+}
+[OK]   list no incluye el job rechazado
+== Paso 4: otras operaciones (status) siguen funcionando con normalidad
+status 1: {
+  "job": {
+    "args": [
+      "30"
+    ],
+    "command": "sleep",
+    "id": 1,
+    "received_at": "2026-12-02T01:48:23.904Z",
+    "started_at": "2026-12-02T01:48:23.906Z",
+    "state": "RUNNING",
+    "stderr": "",
+    "stdout": ""
+  },
+  "ok": true,
+  "version": 1
+}
+[OK]   status responde con normalidad tras el rechazo
+== Comprobaciones ejecutadas: 5 (esperadas: 5) | fallos: 0
+RESULTADO TC-016: PASS

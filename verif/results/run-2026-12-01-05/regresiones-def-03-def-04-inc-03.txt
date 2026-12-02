@@ -1,0 +1,15 @@
+Pruebas de regresion de DEF-03, DEF-04 e INC-03 (Catch2)
+Verificado el 2026-12-01 revirtiendo solo la logica de cada correccion (conservando la API):
+  [DEF-03] sin correccion: 1 de 2 casos falla (no se avisa el motivo del rechazo)
+  [DEF-04] sin correccion: 1 de 2 casos falla (la cancelacion no se registra)
+  [INC-03] sin correccion: 1 de 1 caso falla (la conexion aceptada no tiene FD_CLOEXEC)
+Con las correcciones:
+== [DEF-03]
+All tests passed (8 assertions in 2 test cases)
+
+== [DEF-04]
+All tests passed (9 assertions in 2 test cases)
+
+== [INC-03]
+All tests passed (5 assertions in 1 test case)
+

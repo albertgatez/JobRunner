@@ -1,0 +1,7 @@
+2026-12-01T19:49:17 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.r3aXELUw6u/jobrunner.db
+2026-12-01T19:49:17 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:49:17 [INFO] acceso remoto TCP habilitado en 127.0.0.1:19030 (0 red(es) permitida(s))
+2026-12-01T19:49:17 [INFO] advertencia: --tcp-port esta activo pero no hay ninguna red permitida (--allow-network); ninguna conexion remota sera aceptada
+2026-12-01T19:49:17 [INFO] JobRunner escuchando en /tmp/jobrunner-tc030.sock
+2026-12-01T19:49:18 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:49:18 [INFO] JobRunner detenido

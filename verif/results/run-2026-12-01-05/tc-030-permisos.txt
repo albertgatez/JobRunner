@@ -1,0 +1,8 @@
+srwxr-xr-x 1 santi santi 0 Dec  1 19:49 /tmp/jobrunner-tc030.sock
+
+/home/santi/.tmp-corr/tmp/tmp.r3aXELUw6u:
+total 56
+-rw-r--r-- 1 santi santi  4096 Dec  1 19:49 jobrunner.db
+-rw-r--r-- 1 santi santi 32768 Dec  1 19:49 jobrunner.db-shm
+-rw-r--r-- 1 santi santi 16512 Dec  1 19:49 jobrunner.db-wal
+-rw-r--r-- 1 santi santi     0 Dec  1 19:49 jobrunner.db.lock

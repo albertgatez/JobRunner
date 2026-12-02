@@ -1,0 +1,32 @@
+2026-12-01T19:47:30 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.ijTYVJTNSt/jobrunner.db
+2026-12-01T19:47:30 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:47:30 [INFO] JobRunner escuchando en /tmp/jobrunner-tc006.sock
+2026-12-01T19:47:30 [INFO] job=1 job recibido: sh
+2026-12-01T19:47:30 [INFO] job=1 job en ejecucion (pid 166266)
+2026-12-01T19:47:30 [INFO] job=1 job finalizado (codigo 3)
+2026-12-01T19:47:30 [INFO] job=2 job recibido: sh
+2026-12-01T19:47:30 [INFO] job=2 job en ejecucion (pid 166294)
+2026-12-01T19:47:30 [INFO] job=2 job finalizado (codigo 0)
+2026-12-01T19:47:30 [INFO] job=3 job recibido: sh
+2026-12-01T19:47:30 [INFO] job=3 job en ejecucion (pid 166300)
+2026-12-01T19:47:30 [INFO] job=3 job finalizado (codigo 0)
+2026-12-01T19:47:30 [INFO] job=4 job recibido: sh
+2026-12-01T19:47:30 [INFO] job=4 job en ejecucion (pid 166355)
+2026-12-01T19:47:30 [INFO] job=4 job finalizado (codigo 0)
+2026-12-01T19:47:31 [INFO] job=5 job recibido: python3
+2026-12-01T19:47:31 [INFO] job=5 job en ejecucion (pid 166379)
+2026-12-01T19:47:31 [INFO] job=5 job finalizado (codigo 0)
+2026-12-01T19:47:31 [INFO] job=6 job recibido: sh
+2026-12-01T19:47:31 [INFO] job=6 job en ejecucion (pid 166409)
+2026-12-01T19:47:31 [INFO] job=6 job finalizado (codigo 0)
+2026-12-01T19:47:31 [INFO] job=7 job recibido: sh
+2026-12-01T19:47:31 [INFO] job=7 job en ejecucion (pid 166415)
+2026-12-01T19:47:31 [INFO] job=7 job finalizado (codigo 42)
+2026-12-01T19:47:31 [INFO] job=8 job recibido: sh
+2026-12-01T19:47:31 [INFO] job=8 job en ejecucion (pid 166421)
+2026-12-01T19:47:31 [INFO] job=8 job finalizado (codigo -1)
+2026-12-01T19:47:31 [INFO] job=9 job recibido: comando-que-no-existe-tc006
+2026-12-01T19:47:31 [INFO] job=9 job en ejecucion (pid 166427)
+2026-12-01T19:47:31 [INFO] job=9 job finalizado (codigo 127)
+2026-12-01T19:47:31 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:47:31 [INFO] JobRunner detenido

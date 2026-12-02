@@ -1,0 +1,257 @@
+Test project /home/santi/.tmp-corr/repo/build
+        Start   1: to_string devuelve el nombre de cada estado
+  1/126 Test   #1: to_string devuelve el nombre de cada estado ..........................................................   Passed    0.00 sec
+        Start   2: Transiciones permitidas desde QUEUED
+  2/126 Test   #2: Transiciones permitidas desde QUEUED .................................................................   Passed    0.00 sec
+        Start   3: Transiciones permitidas desde RUNNING
+  3/126 Test   #3: Transiciones permitidas desde RUNNING ................................................................   Passed    0.00 sec
+        Start   4: Los estados terminales no tienen ninguna transición de salida
+  4/126 Test   #4: Los estados terminales no tienen ninguna transición de salida .......................................   Passed    0.00 sec
+        Start   5: Job::transition_to aplica transiciones válidas
+  5/126 Test   #5: Job::transition_to aplica transiciones válidas ......................................................   Passed    0.00 sec
+        Start   6: Job::transition_to lanza logic_error ante una transición inválida y conserva el estado
+  6/126 Test   #6: Job::transition_to lanza logic_error ante una transición inválida y conserva el estado .............   Passed    0.00 sec
+        Start   7: submit válido devuelve un id y lanza el proceso
+  7/126 Test   #7: submit válido devuelve un id y lanza el proceso .....................................................   Passed    0.00 sec
+        Start   8: Cada submit distinto recibe un id único
+  8/126 Test   #8: Cada submit distinto recibe un id único .............................................................   Passed    0.00 sec
+        Start   9: submit con comando vacío se rechaza con mensaje y no crea un job
+  9/126 Test   #9: submit con comando vacío se rechaza con mensaje y no crea un job ....................................   Passed    0.00 sec
+        Start  10: Una solicitud repetida del mismo cliente reutiliza el job
+ 10/126 Test  #10: Una solicitud repetida del mismo cliente reutiliza el job ............................................   Passed    0.00 sec
+        Start  11: El mismo comando de otro cliente no se considera duplicado
+ 11/126 Test  #11: El mismo comando de otro cliente no se considera duplicado ...........................................   Passed    0.00 sec
+        Start  12: El mismo comando con otros argumentos no se considera duplicado
+ 12/126 Test  #12: El mismo comando con otros argumentos no se considera duplicado ......................................   Passed    0.00 sec
+        Start  13: Un proceso que termina con código 0 deja el job en SUCCEEDED
+ 13/126 Test  #13: Un proceso que termina con código 0 deja el job en SUCCEEDED ........................................   Passed    0.00 sec
+        Start  14: Un código distinto de 0 deja el job en FAILED con ese código
+ 14/126 Test  #14: Un código distinto de 0 deja el job en FAILED con ese código .......................................   Passed    0.00 sec
+        Start  15: Un proceso terminado por señal deja el job en FAILED y registra la señal
+ 15/126 Test  #15: Un proceso terminado por señal deja el job en FAILED y registra la señal ...........................   Passed    0.00 sec
+        Start  16: La terminación de un job no afecta a otro
+ 16/126 Test  #16: La terminación de un job no afecta a otro ...........................................................   Passed    0.00 sec
+        Start  17: Los tiempos del job son coherentes: recibido <= inicio <= fin
+ 17/126 Test  #17: Los tiempos del job son coherentes: recibido <= inicio <= fin ........................................   Passed    0.00 sec
+        Start  18: stdout y stderr se capturan por separado
+ 18/126 Test  #18: stdout y stderr se capturan por separado .............................................................   Passed    0.00 sec
+        Start  19: list filtra por estado
+ 19/126 Test  #19: list filtra por estado ...............................................................................   Passed    0.00 sec
+        Start  20: status de un id desconocido no devuelve nada
+ 20/126 Test  #20: status de un id desconocido no devuelve nada .........................................................   Passed    0.00 sec
+        Start  21: Cancelar un job en ejecución envía SIGTERM y lo deja en CANCELED
+ 21/126 Test  #21: Cancelar un job en ejecución envía SIGTERM y lo deja en CANCELED ...................................   Passed    0.00 sec
+        Start  22: Un job cancelado conserva CANCELED cuando su proceso termina después
+ 22/126 Test  #22: Un job cancelado conserva CANCELED cuando su proceso termina después ................................   Passed    0.00 sec
+        Start  23: Cancelar dos veces el mismo job es idempotente
+ 23/126 Test  #23: Cancelar dos veces el mismo job es idempotente .......................................................   Passed    0.00 sec
+        Start  24: Cancelar un job ya terminado es un éxito sin cambios
+ 24/126 Test  #24: Cancelar un job ya terminado es un éxito sin cambios ................................................   Passed    0.00 sec
+        Start  25: Cancelar un id desconocido devuelve false
+ 25/126 Test  #25: Cancelar un id desconocido devuelve false ............................................................   Passed    0.00 sec
+        Start  26: Cancelar un job en ejecucion o en cola queda en la bitacora con su id
+ 26/126 Test  #26: Cancelar un job en ejecucion o en cola queda en la bitacora con su id ................................   Passed    0.00 sec
+        Start  27: Cancelar un job ya terminado no agrega una linea de cancelacion
+ 27/126 Test  #27: Cancelar un job ya terminado no agrega una linea de cancelacion ......................................   Passed    0.00 sec
+        Start  28: TC-002: no se lanzan más procesos que el límite
+ 28/126 Test  #28: TC-002: no se lanzan más procesos que el límite ....................................................   Passed    0.00 sec
+        Start  29: TC-002: los Jobs excedentes esperan en orden de llegada
+ 29/126 Test  #29: TC-002: los Jobs excedentes esperan en orden de llegada ..............................................   Passed    0.00 sec
+        Start  30: TC-002: al terminar un Job se despacha el más antiguo de la cola
+ 30/126 Test  #30: TC-002: al terminar un Job se despacha el más antiguo de la cola ....................................   Passed    0.00 sec
+        Start  31: TC-002: cancelar un Job en ejecución libera el cupo
+ 31/126 Test  #31: TC-002: cancelar un Job en ejecución libera el cupo .................................................   Passed    0.00 sec
+        Start  32: TC-002: cancelar un Job en cola no lanza ningún proceso
+ 32/126 Test  #32: TC-002: cancelar un Job en cola no lanza ningún proceso .............................................   Passed    0.00 sec
+        Start  33: Cola llena: se rechaza la solicitud sin crear el Job
+ 33/126 Test  #33: Cola llena: se rechaza la solicitud sin crear el Job .................................................   Passed    0.00 sec
+        Start  34: TC-008: si falla el lanzamiento con cupo libre, el job queda FAILED
+ 34/126 Test  #34: TC-008: si falla el lanzamiento con cupo libre, el job queda FAILED ..................................   Passed    0.00 sec
+        Start  35: TC-008: el job fallido se retira de la ventana de duplicados
+ 35/126 Test  #35: TC-008: el job fallido se retira de la ventana de duplicados .........................................   Passed    0.00 sec
+        Start  36: TC-008: un lanzamiento fallido no ocupa cupo
+ 36/126 Test  #36: TC-008: un lanzamiento fallido no ocupa cupo .........................................................   Passed    0.00 sec
+        Start  37: TC-008: un fallo al despachar desde la cola no detiene la cola
+ 37/126 Test  #37: TC-008: un fallo al despachar desde la cola no detiene la cola .......................................   Passed    0.00 sec
+        Start  38: TC-008: un fallo durante la recuperación no impide arrancar
+ 38/126 Test  #38: TC-008: un fallo durante la recuperación no impide arrancar .........................................   Passed    0.00 sec
+        Start  39: TC-008: cancelar un job que falló al lanzarse no cambia su estado
+ 39/126 Test  #39: TC-008: cancelar un job que falló al lanzarse no cambia su estado ...................................   Passed    0.00 sec
+        Start  40: sqlite: create asigna ids crecientes y deja el job en QUEUED
+ 40/126 Test  #40: sqlite: create asigna ids crecientes y deja el job en QUEUED .........................................   Passed    0.02 sec
+        Start  41: sqlite: todos los campos sobreviven a reabrir la base
+ 41/126 Test  #41: sqlite: todos los campos sobreviven a reabrir la base ................................................   Passed    0.02 sec
+        Start  42: sqlite: update de un id desconocido devuelve false sin llamar al mutador
+ 42/126 Test  #42: sqlite: update de un id desconocido devuelve false sin llamar al mutador .............................   Passed    0.01 sec
+        Start  43: sqlite: si el mutador lanza, la fila queda intacta (RNF-28)
+ 43/126 Test  #43: sqlite: si el mutador lanza, la fila queda intacta (RNF-28) ..........................................   Passed    0.01 sec
+        Start  44: sqlite: list filtra por estado y ordena por id
+ 44/126 Test  #44: sqlite: list filtra por estado y ordena por id .......................................................   Passed    0.02 sec
+        Start  45: sqlite: los ids no se reutilizan al reabrir la base
+ 45/126 Test  #45: sqlite: los ids no se reutilizan al reabrir la base ..................................................   Passed    0.02 sec
+        Start  46: sqlite: reset borra todo y reinicia los ids
+ 46/126 Test  #46: sqlite: reset borra todo y reinicia los ids ..........................................................   Passed    0.02 sec
+        Start  47: sqlite: una segunda instancia sobre la misma base es rechazada
+ 47/126 Test  #47: sqlite: una segunda instancia sobre la misma base es rechazada .......................................   Passed    0.01 sec
+        Start  48: sqlite: el candado se libera al cerrar la base
+ 48/126 Test  #48: sqlite: el candado se libera al cerrar la base .......................................................   Passed    0.02 sec
+        Start  49: sqlite: rechaza una base con un esquema mas nuevo
+ 49/126 Test  #49: sqlite: rechaza una base con un esquema mas nuevo ....................................................   Passed    0.02 sec
+        Start  50: sqlite: 500 jobs sin perdida de metadatos (RNF-06)
+ 50/126 Test  #50: sqlite: 500 jobs sin perdida de metadatos (RNF-06) ...................................................   Passed    0.04 sec
+        Start  51: recover marca RUNNING como FAILED con diagnostico y termina su proceso
+ 51/126 Test  #51: recover marca RUNNING como FAILED con diagnostico y termina su proceso ...............................   Passed    0.00 sec
+        Start  52: recover no intenta terminar procesos sin huella registrada
+ 52/126 Test  #52: recover no intenta terminar procesos sin huella registrada ...........................................   Passed    0.00 sec
+        Start  53: recover deja los jobs terminales sin cambios
+ 53/126 Test  #53: recover deja los jobs terminales sin cambios .........................................................   Passed    0.00 sec
+        Start  54: recover reencola QUEUED en orden de llegada respetando el nuevo limite
+ 54/126 Test  #54: recover reencola QUEUED en orden de llegada respetando el nuevo limite ...............................   Passed    0.00 sec
+        Start  55: recover: los interrumpidos no ocupan cupo en la nueva instancia
+ 55/126 Test  #55: recover: los interrumpidos no ocupan cupo en la nueva instancia ......................................   Passed    0.00 sec
+        Start  56: dispatch registra la huella del proceso para una recuperacion futura
+ 56/126 Test  #56: dispatch registra la huella del proceso para una recuperacion futura .................................   Passed    0.00 sec
+        Start  57: begin_shutdown cancela RUNNING con SIGTERM y conserva los QUEUED
+ 57/126 Test  #57: begin_shutdown cancela RUNNING con SIGTERM y conserva los QUEUED .....................................   Passed    0.00 sec
+        Start  58: durante el cierre se rechazan trabajos nuevos
+ 58/126 Test  #58: durante el cierre se rechazan trabajos nuevos ........................................................   Passed    0.00 sec
+        Start  59: begin_shutdown no reescribe un job que el cliente ya cancelo
+ 59/126 Test  #59: begin_shutdown no reescribe un job que el cliente ya cancelo .........................................   Passed    0.00 sec
+        Start  60: kill_live_processes escala a SIGKILL solo los que siguen vivos
+ 60/126 Test  #60: kill_live_processes escala a SIGKILL solo los que siguen vivos .......................................   Passed    0.00 sec
+        Start  61: fingerprint identifica un proceso vivo y falla si no existe
+ 61/126 Test  #61: fingerprint identifica un proceso vivo y falla si no existe ..........................................   Passed    0.01 sec
+        Start  62: terminate_orphan_group termina al lider y a sus hijos
+ 62/126 Test  #62: terminate_orphan_group termina al lider y a sus hijos ................................................   Passed    0.06 sec
+        Start  63: terminate_orphan_group escala a SIGKILL si se ignora SIGTERM
+ 63/126 Test  #63: terminate_orphan_group escala a SIGKILL si se ignora SIGTERM .........................................   Passed    2.10 sec
+        Start  64: terminate_orphan_group no toca un PID reciclado (starttime distinto)
+ 64/126 Test  #64: terminate_orphan_group no toca un PID reciclado (starttime distinto) .................................   Passed    0.01 sec
+        Start  65: terminate_orphan_group no toca nada si el equipo se reinicio
+ 65/126 Test  #65: terminate_orphan_group no toca nada si el equipo se reinicio .........................................   Passed    0.01 sec
+        Start  66: create asigna IDs unicos y crece de uno en uno
+ 66/126 Test  #66: create asigna IDs unicos y crece de uno en uno .......................................................   Passed    0.00 sec
+        Start  67: create deja el job en QUEUED con sus datos y hora de recepcion
+ 67/126 Test  #67: create deja el job en QUEUED con sus datos y hora de recepcion .......................................   Passed    0.00 sec
+        Start  68: get de un ID desconocido devuelve nullopt
+ 68/126 Test  #68: get de un ID desconocido devuelve nullopt ............................................................   Passed    0.00 sec
+        Start  69: update aplica el mutador y persiste el cambio
+ 69/126 Test  #69: update aplica el mutador y persiste el cambio ........................................................   Passed    0.00 sec
+        Start  70: update de un ID desconocido devuelve false y no llama al mutador
+ 70/126 Test  #70: update de un ID desconocido devuelve false y no llama al mutador .....................................   Passed    0.00 sec
+        Start  71: get devuelve una copia: modificarla no altera el almacen
+ 71/126 Test  #71: get devuelve una copia: modificarla no altera el almacen .............................................   Passed    0.00 sec
+        Start  72: list filtra por estado y sin filtro devuelve todo
+ 72/126 Test  #72: list filtra por estado y sin filtro devuelve todo ....................................................   Passed    0.00 sec
+        Start  73: encode_frame antepone la longitud en big-endian
+ 73/126 Test  #73: encode_frame antepone la longitud en big-endian ......................................................   Passed    0.00 sec
+        Start  74: un frame completo se extrae de una sola lectura
+ 74/126 Test  #74: un frame completo se extrae de una sola lectura ......................................................   Passed    0.00 sec
+        Start  75: sin bytes suficientes no hay frame (ni siquiera el encabezado)
+ 75/126 Test  #75: sin bytes suficientes no hay frame (ni siquiera el encabezado) .......................................   Passed    0.00 sec
+        Start  76: lecturas parciales: alimentar byte a byte reconstruye el frame
+ 76/126 Test  #76: lecturas parciales: alimentar byte a byte reconstruye el frame .......................................   Passed    0.00 sec
+        Start  77: varios frames en un mismo feed salen en orden
+ 77/126 Test  #77: varios frames en un mismo feed salen en orden ........................................................   Passed    0.00 sec
+        Start  78: el sobrante de un frame queda para el siguiente
+ 78/126 Test  #78: el sobrante de un frame queda para el siguiente ......................................................   Passed    0.00 sec
+        Start  79: payload vacio es un frame valido
+ 79/126 Test  #79: payload vacio es un frame valido .....................................................................   Passed    0.00 sec
+        Start  80: una longitud mayor a kMaxFrameSize se rechaza con excepcion
+ 80/126 Test  #80: una longitud mayor a kMaxFrameSize se rechaza con excepcion ..........................................   Passed    0.00 sec
+        Start  81: una longitud exactamente igual a kMaxFrameSize se acepta y espera datos
+ 81/126 Test  #81: una longitud exactamente igual a kMaxFrameSize se acepta y espera datos ..............................   Passed    0.00 sec
+        Start  82: encode/decode de un payload grande
+ 82/126 Test  #82: encode/decode de un payload grande ...................................................................   Passed    0.00 sec
+        Start  83: JSON mal formado produce un error, no una excepcion
+ 83/126 Test  #83: JSON mal formado produce un error, no una excepcion ..................................................   Passed    0.00 sec
+        Start  84: solicitud sin 'op' o con 'op' no string se rechaza
+ 84/126 Test  #84: solicitud sin 'op' o con 'op' no string se rechaza ...................................................   Passed    0.00 sec
+        Start  85: operacion desconocida se reporta con su nombre
+ 85/126 Test  #85: operacion desconocida se reporta con su nombre .......................................................   Passed    0.00 sec
+        Start  86: submit exitoso devuelve job_id y lanza el proceso
+ 86/126 Test  #86: submit exitoso devuelve job_id y lanza el proceso ....................................................   Passed    0.00 sec
+        Start  87: submit sin args es valido
+ 87/126 Test  #87: submit sin args es valido ............................................................................   Passed    0.00 sec
+        Start  88: submit con comando vacio o ausente se rechaza (RF-02)
+ 88/126 Test  #88: submit con comando vacio o ausente se rechaza (RF-02) ................................................   Passed    0.00 sec
+        Start  89: submit con args que no son strings se rechaza sin lanzar nada
+ 89/126 Test  #89: submit con args que no son strings se rechaza sin lanzar nada ........................................   Passed    0.00 sec
+        Start  90: status devuelve estado, comando y salidas separadas
+ 90/126 Test  #90: status devuelve estado, comando y salidas separadas ..................................................   Passed    0.00 sec
+        Start  91: status de un job desconocido o con id invalido falla limpiamente
+ 91/126 Test  #91: status de un job desconocido o con id invalido falla limpiamente .....................................   Passed    0.00 sec
+        Start  92: list sin filtro devuelve todos y con filtro solo los del estado
+ 92/126 Test  #92: list sin filtro devuelve todos y con filtro solo los del estado ......................................   Passed    0.00 sec
+        Start  93: list con estado desconocido se rechaza
+ 93/126 Test  #93: list con estado desconocido se rechaza ...............................................................   Passed    0.00 sec
+        Start  94: cancel de un job en ejecucion responde ok y envia SIGTERM
+ 94/126 Test  #94: cancel de un job en ejecucion responde ok y envia SIGTERM ............................................   Passed    0.00 sec
+        Start  95: cancel de un job desconocido o sin id falla
+ 95/126 Test  #95: cancel de un job desconocido o sin id falla ..........................................................   Passed    0.00 sec
+        Start  96: una version de protocolo no soportada se rechaza explicitamente
+ 96/126 Test  #96: una version de protocolo no soportada se rechaza explicitamente ......................................   Passed    0.00 sec
+        Start  97: una solicitud sin 'version' se rechaza igual que una version incorrecta
+ 97/126 Test  #97: una solicitud sin 'version' se rechaza igual que una version incorrecta ..............................   Passed    0.00 sec
+        Start  98: health reporta corriendo, en cola y fallos recientes
+ 98/126 Test  #98: health reporta corriendo, en cola y fallos recientes .................................................   Passed    0.00 sec
+        Start  99: health refleja un fallo de lanzamiento como fallo reciente
+ 99/126 Test  #99: health refleja un fallo de lanzamiento como fallo reciente ...........................................   Passed    0.00 sec
+        Start 100: toda respuesta valida incluye el campo 'version'
+100/126 Test #100: toda respuesta valida incluye el campo 'version' .....................................................   Passed    0.00 sec
+        Start 101: una solicitud valida recibe su respuesta enmarcada
+101/126 Test #101: una solicitud valida recibe su respuesta enmarcada ...................................................   Passed    0.00 sec
+        Start 102: dos solicitudes seguidas en un mismo write se responden en orden (RNF-24)
+102/126 Test #102: dos solicitudes seguidas en un mismo write se responden en orden (RNF-24) ............................   Passed    0.00 sec
+        Start 103: una solicitud fragmentada en trozos pequenos se reensambla (RF-21)
+103/126 Test #103: una solicitud fragmentada en trozos pequenos se reensambla (RF-21) ...................................   Passed    0.02 sec
+        Start 104: un frame que declara mas de kMaxFrameSize cierra la conexion (RNF-14)
+104/126 Test #104: un frame que declara mas de kMaxFrameSize cierra la conexion (RNF-14) ................................   Passed    0.00 sec
+        Start 105: un frame mayor a kMaxFrameSize avisa el motivo del rechazo antes de cerrar (DEF-03, RF-23)
+105/126 Test #105: un frame mayor a kMaxFrameSize avisa el motivo del rechazo antes de cerrar (DEF-03, RF-23) ...........   Passed    0.00 sec
+        Start 106: una solicitud valida no dispara el callback de rechazo (DEF-03)
+106/126 Test #106: una solicitud valida no dispara el callback de rechazo (DEF-03) ......................................   Passed    0.00 sec
+        Start 107: la desconexion del cliente se detecta y se notifica (RF-22, RNF-08)
+107/126 Test #107: la desconexion del cliente se detecta y se notifica (RF-22, RNF-08) ..................................   Passed    0.00 sec
+        Start 108: responder a un cliente que cerro su lectura cierra la conexion sin SIGPIPE (DEF-01, RF-22, RNF-08)
+108/126 Test #108: responder a un cliente que cerro su lectura cierra la conexion sin SIGPIPE (DEF-01, RF-22, RNF-08) ...   Passed    0.00 sec
+        Start 109: una allowlist vacia no permite ninguna direccion (valor por defecto seguro)
+109/126 Test #109: una allowlist vacia no permite ninguna direccion (valor por defecto seguro) ..........................   Passed    0.00 sec
+        Start 110: una direccion exacta (sin /) permite solo esa IP
+110/126 Test #110: una direccion exacta (sin /) permite solo esa IP .....................................................   Passed    0.00 sec
+        Start 111: un rango CIDR permite cualquier direccion dentro del rango
+111/126 Test #111: un rango CIDR permite cualquier direccion dentro del rango ...........................................   Passed    0.00 sec
+        Start 112: multiples entradas se evaluan con OR
+112/126 Test #112: multiples entradas se evaluan con OR .................................................................   Passed    0.00 sec
+        Start 113: /32 equivale a una direccion exacta
+113/126 Test #113: /32 equivale a una direccion exacta ..................................................................   Passed    0.00 sec
+        Start 114: /0 permite cualquier direccion (CIDR valido, aunque anula la restriccion)
+114/126 Test #114: /0 permite cualquier direccion (CIDR valido, aunque anula la restriccion) ............................   Passed    0.00 sec
+        Start 115: una direccion IPv4 invalida lanza std::invalid_argument
+115/126 Test #115: una direccion IPv4 invalida lanza std::invalid_argument ..............................................   Passed    0.00 sec
+        Start 116: un prefijo CIDR invalido o fuera de rango lanza std::invalid_argument
+116/126 Test #116: un prefijo CIDR invalido o fuera de rango lanza std::invalid_argument ................................   Passed    0.00 sec
+        Start 117: una IP en la allowlist es aceptada y recibe el callback on_accept
+117/126 Test #117: una IP en la allowlist es aceptada y recibe el callback on_accept ....................................   Passed    0.20 sec
+        Start 118: una allowlist vacia rechaza toda conexion remota (valor por defecto seguro)
+118/126 Test #118: una allowlist vacia rechaza toda conexion remota (valor por defecto seguro) ..........................   Passed    0.20 sec
+        Start 119: stop_accepting() deja de aceptar nuevas conexiones TCP
+119/126 Test #119: stop_accepting() deja de aceptar nuevas conexiones TCP ...............................................   Passed    0.01 sec
+        Start 120: el socket de escucha y las conexiones aceptadas tienen FD_CLOEXEC (INC-03)
+120/126 Test #120: el socket de escucha y las conexiones aceptadas tienen FD_CLOEXEC (INC-03) ...........................   Passed    0.00 sec
+        Start 121: el codigo de salida del hijo llega a on_exit
+121/126 Test #121: el codigo de salida del hijo llega a on_exit .........................................................   Passed    0.01 sec
+        Start 122: stdout y stderr llegan por canales separados (RF-11)
+122/126 Test #122: stdout y stderr llegan por canales separados (RF-11) .................................................   Passed    0.00 sec
+        Start 123: un comando inexistente termina con codigo 127
+123/126 Test #123: un comando inexistente termina con codigo 127 ........................................................   Passed    0.00 sec
+        Start 124: el hijo NO hereda las senales bloqueadas por el Reactor (regresion SIGTERM)
+124/126 Test #124: el hijo NO hereda las senales bloqueadas por el Reactor (regresion SIGTERM) ..........................   Passed    0.00 sec
+        Start 125: send_signal(SIGTERM) realmente termina al hijo (regresion SIGTERM)
+125/126 Test #125: send_signal(SIGTERM) realmente termina al hijo (regresion SIGTERM) ...................................   Passed    0.00 sec
+        Start 126: send_signal llega tambien a los nietos del grupo de procesos
+126/126 Test #126: send_signal llega tambien a los nietos del grupo de procesos .........................................   Passed    0.21 sec
+
+100% tests passed, 0 tests failed out of 126
+
+Total Test time (real) =   3.32 sec

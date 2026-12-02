@@ -1,0 +1,20 @@
+2026-12-01T19:12:42 [INFO] base de datos: /home/santi/.tmp-entrega/tmp/tmp.m1YOPWQ5dC/jobrunner.db
+2026-12-01T19:12:42 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:12:42 [INFO] JobRunner escuchando en /tmp/jobrunner-tc026.sock
+2026-12-01T19:12:42 [INFO] job=1 job recibido: echo
+2026-12-01T19:12:42 [INFO] job=1 job en ejecucion (pid 131089)
+2026-12-01T19:12:42 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T19:12:42 [INFO] job=2 job recibido: sh
+2026-12-01T19:12:42 [INFO] job=2 job en ejecucion (pid 131095)
+2026-12-01T19:12:42 [INFO] job=2 job finalizado (codigo 3)
+2026-12-01T19:12:43 [INFO] job=3 job recibido: sleep
+2026-12-01T19:12:43 [INFO] job=3 job en ejecucion (pid 131101)
+2026-12-01T19:12:43 [INFO] job=3 job finalizado (codigo -1)
+2026-12-01T19:12:43 [INFO] job=4 job recibido: sleep
+2026-12-01T19:12:43 [INFO] job=4 job en ejecucion (pid 131124)
+2026-12-01T19:12:43 [INFO] job=4 solicitud duplicada detectada, reutilizando job
+2026-12-01T19:12:43 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:131129)
+2026-12-01T19:12:43 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:12:43 [INFO] job=4 cancelado por cierre del servicio (SIGTERM al pid 131124)
+2026-12-01T19:12:43 [INFO] job=4 job finalizado (codigo -1)
+2026-12-01T19:12:43 [INFO] JobRunner detenido
