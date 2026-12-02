@@ -14,6 +14,7 @@ SHARED_SRCS := \
     $(CURDIR)/src/domain/sqlite_job_store.cpp \
     $(CURDIR)/src/io/reactor.cpp \
     $(CURDIR)/src/network/connection.cpp \
+    $(CURDIR)/src/network/tcp_listener.cpp \
     $(CURDIR)/src/network/unix_socket_listener.cpp \
     $(CURDIR)/src/process/posix_process_launcher.cpp \
     $(CURDIR)/src/protocol/frame_codec.cpp \

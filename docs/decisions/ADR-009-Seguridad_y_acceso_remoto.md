@@ -2,7 +2,7 @@
 
 | Campo          | Valor                                                                           |
 | -------------- | ----------------------------------------------------------------------------------- |
-| Estado         | Propuesto (pendiente de implementación; depende de ADR-008)                       |
+| Estado         | Implementado y verificado (TC-011, TC-029, TC-030); falta la demo remota real (RNF-26) |
 | Fecha          | 2026-10-28                                                                        |
 | Autor          | Equipo JUAN                                                                       |
 | Req. afectados | RF-18, RF-19, RF-20, RF-23, RNF-12, RNF-13, RNF-14, RNF-26                         |
@@ -87,12 +87,15 @@ Se adopta la **Alternativa 3**, complementada opcionalmente (no como sustituto) 
 
 | Elemento                                                                      | Estado             |
 | -------------------------------------------------------------------------------- | ------------------- |
-| `TcpListener` (prerrequisito, ver ADR-008)                                     | Pendiente (Hito 3) |
-| Dirección de escucha configurable, sin valor por defecto público              | Pendiente (Hito 3) |
-| Lista configurable de redes/direcciones permitidas (CIDR)                      | Pendiente (Hito 3) |
-| Validación de IP del cliente al aceptar, antes de instanciar `Connection`      | Pendiente (Hito 3) |
-| Registro en bitácora de intentos de conexión no autorizados                    | Pendiente (Hito 3) |
-| Documentación operativa: demostración solo en red privada o VPN (RNF-26)       | Pendiente (documentación) |
+| `TcpListener` (prerrequisito, ver ADR-008)                                     | Implementado (entrega final) |
+| Dirección de escucha configurable, sin valor por defecto público              | Implementado: `--tcp-bind`, por defecto `127.0.0.1`; verificado en TC-011 y TC-030 |
+| Lista configurable de redes/direcciones permitidas (CIDR)                      | Implementado: `--allow-network`, repetible; sin entradas no se acepta ningún cliente remoto; verificado en TC-011 |
+| Validación de IP del cliente al aceptar, antes de instanciar `Connection`      | Implementado (`CidrAllowlist` en `TcpListener::on_connection_ready()`); verificado en TC-011 |
+| Registro en bitácora de intentos de conexión no autorizados                    | Implementado (`conexion TCP rechazada (fuera de la allowlist): tcp:<ip>:<puerto>`); verificado en TC-011 y TC-027 |
+| Documentación operativa: demostración solo en red privada o VPN (RNF-26)       | Implementado: sección *Remote Access* del manual de usuario y `docs/modelo-de-amenazas.md` |
+| Demostración remota real entre dos equipos de una LAN o VPN (RNF-26)           | Pendiente: TC-010 y TC-011 se ejecutaron en loopback |
+
+> **Diferencia con la decisión original:** la lista de redes permitidas se configura con el parámetro `--allow-network`, no con un archivo de configuración (el punto 2 admitía cualquiera de las dos opciones).
 
 ## Consecuencias
 
