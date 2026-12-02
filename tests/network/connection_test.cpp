@@ -185,3 +185,34 @@ TEST_CASE("la desconexion del cliente se detecta y se notifica (RF-22, RNF-08)",
 
     REQUIRE(closed);
 }
+
+TEST_CASE("responder a un cliente que cerro su lectura cierra la conexion sin SIGPIPE "
+          "(DEF-01, RF-22, RNF-08)",
+          "[connection][DEF-01]") {
+    Watchdog wd;
+    Reactor reactor;
+    SocketPair sp;
+
+    bool handler_called = false;
+    bool closed = false;
+    auto conn = std::make_shared<Connection>(
+        reactor, sp.server,
+        [&](const std::string&) {
+            handler_called = true;
+            return std::string("pong");
+        },
+        [&] {
+            closed = true;
+            reactor.stop();
+        });
+    conn->start();
+
+    // El cliente envia una solicitud completa y cierra su lado de lectura:
+    // la respuesta del servidor ya no tiene a donde ir y write() daria EPIPE.
+    REQUIRE(::shutdown(sp.client, SHUT_RD) == 0);
+    write_all(sp.client, FrameCodec::encode_frame("ping"));
+    reactor.run();  // Antes de la correccion, SIGPIPE terminaba este proceso aqui.
+
+    REQUIRE(handler_called);
+    REQUIRE(closed);
+}

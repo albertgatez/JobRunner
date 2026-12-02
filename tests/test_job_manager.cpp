@@ -124,7 +124,7 @@ TEST_CASE("Un código distinto de 0 deja el job en FAILED con ese código", "[li
 }
 
 TEST_CASE("Un proceso terminado por señal deja el job en FAILED y registra la señal",
-          "[lifecycle][TC-003]") {
+          "[lifecycle][TC-003][TC-006]") {
     Fixture f;
     auto id = f.manager.submit("sleep", {"100"}, kClient).job_id;
     f.launcher.exit_child(0, -1, SIGKILL);
@@ -133,6 +133,8 @@ TEST_CASE("Un proceso terminado por señal deja el job en FAILED y registra la s
     REQUIRE(job.has_value());
     CHECK(job->state == JobState::Failed);
     CHECK(job->exit_signal == SIGKILL);
+    // Sin salida normal no hay exit_code (el manual lo reporta como null).
+    CHECK_FALSE(job->exit_code.has_value());
 }
 
 TEST_CASE("La terminación de un job no afecta a otro", "[lifecycle][RNF-09]") {

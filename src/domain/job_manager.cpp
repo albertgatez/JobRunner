@@ -191,8 +191,14 @@ void JobManager::on_child_exit(JobId id, int exit_code, int term_signal) {
             (term_signal == 0 && exit_code == 0) ? JobState::Succeeded : JobState::Failed;
         j.transition_to(final_state);
         j.finished_at = Clock::now();
-        j.exit_code = exit_code;
-        if (term_signal != 0) j.exit_signal = term_signal;
+        // exit_code solo existe si el proceso salio normalmente; si lo termino
+        // una senal, el lanzador manda -1 y se registra solo exit_signal
+        // (modelo en job.hpp y manual de usuario: exit_code null).
+        if (term_signal == 0) {
+            j.exit_code = exit_code;
+        } else {
+            j.exit_signal = term_signal;
+        }
     });
     if (is_failure) record_failure();
     logger_.info("job finalizado (codigo " + std::to_string(exit_code) + ")", id);
