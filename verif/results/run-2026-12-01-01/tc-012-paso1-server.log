@@ -1,0 +1,3 @@
+2026-12-01T15:30:00 [INFO] base de datos: /tmp/tmp.1x2n3lRiUU/jobrunner.db
+2026-12-01T15:30:00 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T15:30:00 [INFO] JobRunner escuchando en /tmp/jobrunner-tc012.sock

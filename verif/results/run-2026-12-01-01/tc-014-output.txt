@@ -1,0 +1,21 @@
+== TC-014 run-id=run-2026-12-01-01 commit=c4edbfb
+== Paso 1: clonar localmente (sin red, --local) en un directorio nuevo
+[OK]   el clon se creó sin errores
+== Paso 2: compilar desde cero en el clon
+[OK]   el build termina sin errores (ver tc-014-cmake.log)
+[OK]   se generó jobrunner-server
+[OK]   se generó jobrunner-cli
+== Paso 3: operar sin privilegios de root
+usuario actual: santi
+[OK]   el script corre como usuario normal (no root)
+submit en el clon: {
+  "job_id": 1,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+[OK]   el servidor del clon acepta un job sin privilegios elevados
+== Paso 4: la suite de pruebas pasa igual que en el repo original
+[OK]   ctest pasa en el clon (ver tc-014-ctest.log)
+== Comprobaciones ejecutadas: 7 (esperadas: 7) | fallos: 0
+RESULTADO TC-014: PASS

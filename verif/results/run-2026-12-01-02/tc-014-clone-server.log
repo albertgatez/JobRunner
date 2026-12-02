@@ -1,0 +1,6 @@
+2026-12-01T17:59:17 [INFO] base de datos: /home/santi/.tmp-verif/tmp.rPDLH9eF22/data/jobrunner.db
+2026-12-01T17:59:17 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T17:59:17 [INFO] JobRunner escuchando en /home/santi/.tmp-verif/tmp.rPDLH9eF22/tc014.sock
+2026-12-01T17:59:17 [INFO] job=1 job recibido: echo
+2026-12-01T17:59:17 [INFO] job=1 job en ejecucion (pid 59903)
+2026-12-01T17:59:17 [INFO] job=1 job finalizado (codigo 0)

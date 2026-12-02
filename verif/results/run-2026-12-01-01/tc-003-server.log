@@ -1,0 +1,17 @@
+2026-12-01T15:47:45 [INFO] base de datos: /tmp/tmp.iYMOjljSso/jobrunner.db
+2026-12-01T15:47:45 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T15:47:45 [INFO] JobRunner escuchando en /tmp/jobrunner-tc003.sock
+2026-12-01T15:47:45 [INFO] job=1 job recibido: sleep
+2026-12-01T15:47:45 [INFO] job=1 job en ejecucion (pid 34069)
+2026-12-01T15:47:47 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T15:47:48 [INFO] job=2 job recibido: false
+2026-12-01T15:47:48 [INFO] job=2 job en ejecucion (pid 34095)
+2026-12-01T15:47:48 [INFO] job=2 job finalizado (codigo 1)
+2026-12-01T15:47:49 [INFO] job=3 job recibido: sleep
+2026-12-01T15:47:49 [INFO] job=3 job en ejecucion (pid 34115)
+2026-12-01T15:47:50 [INFO] job=3 job finalizado (codigo -1)
+2026-12-01T15:47:52 [INFO] job=4 job recibido: sleep
+2026-12-01T15:47:52 [INFO] job=4 job en ejecucion (pid 34189)
+2026-12-01T15:47:52 [INFO] job=4 job finalizado (codigo -1)
+2026-12-01T15:47:52 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T15:47:52 [INFO] JobRunner detenido

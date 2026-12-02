@@ -35,7 +35,14 @@ cmake -S . -B build
 cmake --build build -j
 ```
 
-Consulta [Verificación](verif/README.md) para ejecutar las pruebas automáticas y los casos contra el servidor real.
+Para ejecutar las pruebas automáticas (Catch2) y los casos contra el servidor real:
+
+```bash
+ctest --test-dir build --output-on-failure                     # pruebas automáticas
+BUILD_DIR=build RUN_ID=run-$(date +%F)-01 verif/scripts/tc-001.sh  # un caso (tc-001.sh a tc-023.sh)
+```
+
+Los casos están en [verif/test-cases/](verif/test-cases/), la evidencia de cada corrida en `verif/results/<run-id>/`, y el estado de cada requisito en la [matriz de trazabilidad](verif/verification-plan/traceability-matrix.md).
 
 ## Ejecución
 ```bash

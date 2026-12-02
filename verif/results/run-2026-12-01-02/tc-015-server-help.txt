@@ -1,0 +1,19 @@
+uso: jobrunner-server [socket] [max_concurrentes] [opciones]
+
+  socket              ruta del socket Unix (por defecto /tmp/jobrunner.sock)
+  max_concurrentes    jobs ejecutándose a la vez (por defecto 3)
+
+opciones:
+  --data-dir DIR      directorio de datos; la base es DIR/jobrunner.db
+                      (por defecto ./data)
+  --reset-db          borra todos los registros de la base antes de arrancar
+  --tcp-port PUERTO   habilita acceso remoto por TCP en este puerto
+                      (desactivado por defecto; RNF-12)
+  --tcp-bind IP       interfaz donde escuchar por TCP (por defecto 127.0.0.1;
+                      usar la IP de la LAN/VPN autorizada para acceso remoto)
+  --allow-network CIDR  direccion o rango IPv4 permitido para TCP (ej.
+                      192.168.1.50 o 192.168.1.0/24); repetible. Sin ninguna
+                      entrada, ningun cliente remoto se acepta aunque
+                      --tcp-port este activo (valor por defecto seguro,
+                      RNF-12/RNF-13, ADR-009)
+  -h, --help          muestra esta ayuda

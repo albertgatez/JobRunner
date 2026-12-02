@@ -1,0 +1,35 @@
+== TC-013 run-id=run-2026-12-01-01 commit=c4edbfb
+== Caso A: configuración (RF-16)
+[OK]   respeta --data-dir (el archivo jobrunner.db existe ahí)
+[OK]   respeta --tcp-bind/--tcp-port
+[OK]   respeta el límite de concurrencia (1 RUNNING, 1 QUEUED)
+== Caso B: resumen de salud (RF-24)
+health: {
+  "ok": true,
+  "queued": 1,
+  "recent_failures": 0,
+  "running": 1,
+  "status": "running",
+  "version": 1
+}
+[OK]   health refleja 1 corriendo y 1 en cola
+health tras fallo: {
+  "ok": true,
+  "queued": 0,
+  "recent_failures": 1,
+  "running": 0,
+  "status": "running",
+  "version": 1
+}
+[OK]   recent_failures aumentó en 1
+health por TCP: {
+  "ok": true,
+  "queued": 0,
+  "recent_failures": 1,
+  "running": 0,
+  "status": "running",
+  "version": 1
+}
+[OK]   health responde igual por TCP
+== Comprobaciones ejecutadas: 6 (esperadas: 6) | fallos: 0
+RESULTADO TC-013: PASS

@@ -1,4 +1,4 @@
-# Formato de la Matriz de trazabilidad — JobRunner
+# Matriz de trazabilidad — JobRunner
 
 ---
 
@@ -22,6 +22,20 @@ Resultado
 
 La matriz debe mantenerse actualizada durante el desarrollo y utilizarse como referencia para determinar la cobertura de verificación del proyecto.
 
+### Corrida de referencia
+
+| Campo | Valor |
+| ----- | ----- |
+| Run ID | `run-2026-12-01-02` |
+| Commit evaluado | `c4edbfb` + correcciones sin commit de DEF-01 (`src/network/connection.cpp`) y DEF-02 (`src/domain/job_manager.cpp`), con sus pruebas, rama `docs-verificacion` |
+| Fecha | 2026-12-01 |
+| Entorno | Ubuntu en WSL2, usuario sin privilegios de root, CMake + GCC (C++20) |
+| Pruebas Catch2 | 121/121 PASS (`unit-tests-all.txt`), incluida la regresión `[DEF-01]` |
+| Casos de sistema | TC-001 a TC-023 ejecutados; todos PASS (TC-015 parcial: falta la demo del paso 3) |
+| Corrida anterior | `run-2026-12-01-01` (`c4edbfb` sin corrección): igual, salvo TC-008 FAIL 38/40 por DEF-01 |
+
+Salvo que se indique otra cosa, toda la evidencia de esta matriz está en `verif/results/run-2026-12-01-02/`, con archivos `tc-0XX-*` por caso.
+
 ---
 
 ## 2. Métodos de verificación
@@ -44,164 +58,181 @@ La matriz debe mantenerse actualizada durante el desarrollo y utilizarse como re
 | PASS      | El requisito fue verificado satisfactoriamente.                             |
 | FAIL      | La verificación se ejecutó pero el resultado no cumple el requisito.      |
 | BLOCKED   | La verificación no pudo ejecutarse por una dependencia o problema externo. |
+| Pendiente | El caso aún no existe o no se ha ejecutado; no cuenta como verificado.     |
 
 ---
 
-# 4. Requisitos funcionales
+## 4. Requisitos funcionales
 
 Mínimo cubrir los **requisitos funcionales** obligatorios (RF-01 - RF-24).
 
-## 4.1 Gestión de trabajos
+### 4.1 Gestión de trabajos
 
+| Req ID | Descripción breve                                                                 | Prioridad | Método | Caso(s)        | Evidencia                                   | Resultado | Defecto/Excepción |
+| ------ | --------------------------------------------------------------------------------- | --------- | ------ | -------------- | ------------------------------------------- | --------- | ----------------- |
+| RF-01  | Aceptar comando/programa y argumentos y devolver un ID único de Job               | Alta      | TEST   | TC-001         | `verif/results/run-2026-12-01-02/tc-001-*`  | PASS      | —                 |
+| RF-02  | Validar solicitudes vacías, malformadas o no autorizadas y devolver mensaje útil | Alta      | TEST   | TC-001         | `verif/results/run-2026-12-01-02/tc-001-*`  | PASS      | —                 |
+| RF-03  | Encolar Jobs cuando no existe capacidad inmediata de ejecución                    | Alta      | TEST   | TC-002         | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
+| RF-04  | Ejecutar Jobs en procesos independientes sin bloquear nuevas solicitudes          | Alta      | TEST   | TC-025         | `verif/results/<run-id>/tc-025-*`           | Pendiente | TC-025 por crear. Evidencia parcial: TC-002 (los Jobs corren en procesos propios y el servidor sigue aceptando solicitudes). |
+| RF-05  | Respetar el límite configurable de Jobs simultáneos                              | Alta      | TEST   | TC-002         | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
 
-| Req ID | Descripción breve                                                                 | Prioridad | Método | Caso(s) | Evidencia                          | Resultado | Defecto/Excepción |
-| ------ | ---------------------------------------------------------------------------------- | --------- | ------- | ------- | ---------------------------------- | --------- | ------------------ |
-| RF-01. | Aceptar comando/programa y argumentos y devolver un ID único de Job               | Alta      | TEST    | TC-001  | `verif/results/run-2026-10-02-02/` | PASS      | -                  |
-| RF-02. | Validar solicitudes vacías, malformadas o no autorizadas y devolver mensaje útil | Alta      | TEST    | TC-001  | `verif/results/run-2026-10-02-02/` | PASS      | -                  |
-| RF-03. | Encolar Jobs cuando no existe capacidad inmediata de ejecución                    | Alta      | TEST    | TC-002  | `verif/results/run-2026-10-27-01/` | PASS      | -                  |
-| RF-04. | Ejecutar Jobs en procesos independientes sin bloquear nuevas solicitudes           | Alta      | TEST    |         |                                    |           |                    |
-| RF-05. | Respetar el límite configurable de Jobs simultáneos                              | Alta      | TEST    | TC-002  | `verif/results/run-2026-10-27-01/` | PASS      | -                  |
+### 4.2 Ciclo de vida y control
 
-## 4.2 Ciclo de vida y control
+| Req ID | Descripción breve                                                         | Prioridad | Método | Caso(s)        | Evidencia                                                  | Resultado | Defecto/Excepción |
+| ------ | ------------------------------------------------------------------------- | --------- | ------ | -------------- | ---------------------------------------------------------- | --------- | ----------------- |
+| RF-06  | Mantener estados QUEUED, RUNNING, SUCCEEDED, FAILED y CANCELED            | Alta      | TEST   | TC-003         | `verif/results/run-2026-12-01-02/tc-003-*`                 | PASS      | —                 |
+| RF-07  | Registrar tiempos de recepción, inicio, finalización y código de salida  | Alta      | TEST   | TC-003, TC-006 | `verif/results/run-2026-12-01-02/{tc-003-*,tc-006-*}`      | PASS      | DEF-02 corregido: un Job terminado por señal ya no guarda `exit_code` = -1. |
+| RF-08  | Consultar estado y metadata de un Job por ID                              | Alta      | TEST   | TC-004         | `verif/results/run-2026-12-01-02/tc-004-*`                 | PASS      | —                 |
+| RF-09  | Listar Jobs y filtrar por estado                                          | Alta      | TEST   | TC-004         | `verif/results/run-2026-12-01-02/tc-004-*`                 | PASS      | —                 |
+| RF-10  | Cancelar Jobs en estado QUEUED o RUNNING y reflejar el resultado          | Alta      | TEST   | TC-005         | `verif/results/run-2026-12-01-02/tc-005-*`                 | PASS      | —                 |
 
+### 4.3 Salida, persistencia y recuperación
 
-| Req ID | Descripción breve                                                         | Prioridad | Método | Caso(s)        | Evidencia                                   | Resultado | Defecto/Excepción                |
-| ------ | -------------------------------------------------------------------------- | --------- | ------- | -------------- | ------------------------------------------- | --------- | --------------------------------- |
-| RF-06. | Mantener estados QUEUED, RUNNING, SUCCEEDED, FAILED y CANCELED             | Alta      | TEST    | TC-003         | `verif/results/run-2026-10-02-02/`          | PASS      | -                                 |
-| RF-07. | Registrar tiempos de recepción, inicio, finalización y código de salida | Alta | TEST | TC-003, TC-006 | `verif/results/run-2026-10-02-02/` (TC-003); TC-006: `verif/results/<run-id>/tc-006-*` | Pendiente | TC-003: PASS; TC-006 (`tc-006.sh`) sin ejecutar |
-| RF-08. | Consultar estado y metadata de un Job por ID | Alta | TEST | TC-004 | `verif/results/<run-id>/tc-004-*` | Pendiente de ejecución | `tc-004.sh` sin ejecutar |
-| RF-09. | Listar Jobs y filtrar por estado | Alta | TEST | TC-004 | `verif/results/<run-id>/tc-004-*` | Pendiente de ejecución | `tc-004.sh` sin ejecutar |
-| RF-10. | Cancelar Jobs en estado QUEUED o RUNNING y reflejar el resultado | Alta | TEST | TC-005 | `verif/results/<run-id>/tc-005-*` | Pendiente de ejecución | `tc-005.sh` sin ejecutar |
+| Req ID | Descripción breve                                                             | Prioridad | Método | Caso(s) | Evidencia                                  | Resultado | Defecto/Excepción |
+| ------ | ----------------------------------------------------------------------------- | --------- | ------ | ------- | ------------------------------------------ | --------- | ----------------- |
+| RF-11  | Capturar stdout y stderr por separado y permitir consultarlos                 | Alta      | TEST   | TC-006  | `verif/results/run-2026-12-01-02/tc-006-*` | PASS      | —                 |
+| RF-12  | Conservar metadata y resultados mínimos después de reiniciar el servicio      | Alta      | TEST   | TC-007  | `verif/results/run-2026-12-01-02/tc-007-*` | PASS      | —                 |
+| RF-13  | Recuperar el estado persistido y marcar coherentemente los Jobs interrumpidos | Alta      | TEST   | TC-007  | `verif/results/run-2026-12-01-02/tc-007-*` | PASS      | —                 |
+| RF-14  | Registrar eventos y errores operativos con timestamp y Job ID                 | Alta      | TEST   | TC-026  | `verif/results/<run-id>/tc-026-*`          | Pendiente | TC-026 por crear. Las bitácoras `*-server.log` de esta corrida ya muestran timestamp y `job=N`. |
 
-## 4.3 Salida, persistencia y recuperación
+### 4.4 Operación y configuración
 
+| Req ID | Descripción breve                                                                            | Prioridad | Método | Caso(s) | Evidencia                                  | Resultado | Defecto/Excepción |
+| ------ | -------------------------------------------------------------------------------------------- | --------- | ------ | ------- | ------------------------------------------ | --------- | ----------------- |
+| RF-15  | Iniciar y detener el servicio de forma controlada, sin aceptar Jobs nuevos durante el cierre | Alta      | TEST   | TC-009  | `verif/results/run-2026-12-01-02/tc-009-*` | PASS      | El rechazo de envíos durante el cierre también se cubre en Catch2 `[TC-009]`. |
+| RF-16  | Configurar directorio de datos, límite de concurrencia, interfaz y puerto                   | Alta      | TEST   | TC-013  | `verif/results/run-2026-12-01-02/tc-013-*` | PASS      | —                 |
+| RF-17  | Proporcionar ayuda CLI y códigos de salida apropiados                                       | Media     | TEST   | TC-015  | `verif/results/run-2026-12-01-02/tc-015-*` | PASS      | Pasos 1-2 de TC-015 (ayuda y códigos de salida). |
 
-| Req ID | Descripción breve                                                            | Prioridad | Método | Caso(s) | Evidencia | Resultado | Defecto/Excepción |
-| ------ | ----------------------------------------------------------------------------- | --------- | ------- | ------- | --------- | --------- | ------------------ |
-| RF-11. | Capturar stdout y stderr por separado y permitir consultarlos | Alta | TEST | TC-006 | `verif/results/<run-id>/tc-006-*` | Pendiente de ejecución | `tc-006.sh` sin ejecutar |
-| RF-12. | Conservar metadata y resultados mínimos después de reiniciar el servicio | Alta | TEST | TC-007 | `verif/results/<run-id>/tc-007-*` | Pendiente de ejecución | `tc-007.sh` sin ejecutar |
-| RF-13. | Recuperar el estado persistido y marcar coherentemente los Jobs interrumpidos | Alta | TEST | TC-007 | `verif/results/<run-id>/tc-007-*` | Pendiente de ejecución | `tc-007.sh` sin ejecutar |
-| RF-14. | Registrar eventos y errores operativos con timestamp y Job ID                 | Alta      | TEST    |         |           |           |                    |
+### 4.5 Acceso remoto y privado
 
-## 4.4 Operación y configuración
+| Req ID | Descripción breve                                                               | Prioridad | Método          | Caso(s)                         | Evidencia                                                         | Resultado | Defecto/Excepción |
+| ------ | ------------------------------------------------------------------------------- | --------- | --------------- | ------------------------------- | ----------------------------------------------------------------- | --------- | ----------------- |
+| RF-18  | Permitir operación remota mediante protocolo documentado                        | Alta      | TEST / DEMO     | TC-010                          | `verif/results/run-2026-12-01-02/tc-010-*`                        | PASS      | Verificado por TCP en `127.0.0.1`; la demo en LAN/VPN real se registra en RNF-26. |
+| RF-19  | Mantener la misma semántica entre operación local y remota                      | Alta      | TEST            | TC-010                          | `verif/results/run-2026-12-01-02/tc-010-*`                        | PASS      | —                 |
+| RF-20  | Restringir acceso remoto a las redes/direcciones LAN/VPN configuradas           | Crítica   | TEST / ANALYSIS | TC-011                          | `verif/results/run-2026-12-01-02/tc-011-*`                        | PASS      | —                 |
+| RF-21  | Delimitar mensajes, identificar errores y tolerar lecturas/escrituras parciales | Alta      | TEST            | TC-012                          | `verif/results/run-2026-12-01-02/tc-012-*`                        | PASS      | —                 |
+| RF-22  | Mantener el servicio y los Jobs ante la desconexión del cliente                 | Alta      | TEST            | TC-012, TC-019, TC-008 (paso 5) | `verif/results/run-2026-12-01-02/{tc-012-*,tc-019-*,tc-008-*}`    | PASS      | DEF-01 corregido: el modo `cierra-lectura` de TC-008 ya no tumba el servidor. |
 
+### 4.6 Administración mínima
 
-| Req ID | Descripción breve                                                                           | Prioridad | Método | Caso(s) | Evidencia                                          | Resultado                             | Defecto/Excepción                                                 |
-| ------ | -------------------------------------------------------------------------------------------- | --------- | ------- | ------- | -------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------ |
-| RF-15. | Iniciar y detener el servicio de forma controlada, sin aceptar Jobs nuevos durante el cierre | Alta      | TEST    | TC-009  | `verif/results/run-2026-10-30-inc02-3-correccion/` | PASS (cierre y conservación de cola) | El rechazo de nuevos envíos se cubre en pruebas Catch2`[TC-009]`. |
-| RF-16. | Configurar directorio de datos, límite de concurrencia, interfaz y puerto                   | Alta      | TEST    |         |                                                    |                                       |                                                                    |
-| RF-17. | Proporcionar ayuda CLI y códigos de salida apropiados                                       | Media     | TEST    |         |                                                    |                                       |                                                                    |
+| Req ID | Descripción breve                                                                | Prioridad | Método | Caso(s) | Evidencia                                  | Resultado | Defecto/Excepción |
+| ------ | -------------------------------------------------------------------------------- | --------- | ------ | ------- | ------------------------------------------ | --------- | ----------------- |
+| RF-23  | Rechazar y registrar solicitudes que excedan los límites configurados            | Alta      | TEST   | TC-027  | `verif/results/<run-id>/tc-027-*`          | Pendiente | TC-027 por crear. Evidencia parcial: TC-016 (cola llena) y TC-012 (frame > 1 MiB). |
+| RF-24  | Proporcionar resumen de salud (activo, en ejecución, en cola, errores recientes) | Media     | TEST   | TC-013  | `verif/results/run-2026-12-01-02/tc-013-*` | PASS      | También Catch2 `[handler][health]`. |
 
-## 4.5 Acceso remoto y privado
+### 4.7 Casos límite y concurrencia (RF-25 – RF-30)
 
-
-| Req ID | Descripción breve                                                              | Prioridad | Método         | Caso(s) | Evidencia | Resultado | Defecto/Excepción |
-| ------ | ------------------------------------------------------------------------------- | --------- | --------------- | ------- | --------- | --------- | ------------------ |
-| RF-18. | Permitir operación remota mediante protocolo documentado                       | Alta      | TEST / DEMO     |         |           |           |                    |
-| RF-19. | Mantener la misma semántica entre operación local y remota                    | Alta      | TEST            |         |           |           |                    |
-| RF-20. | Restringir acceso remoto a las redes/direcciones LAN/VPN configuradas           | Crítica  | TEST / ANALYSIS |         |           |           |                    |
-| RF-21. | Delimitar mensajes, identificar errores y tolerar lecturas/escrituras parciales | Alta      | TEST            |         |           |           |                    |
-| RF-22. | Mantener el servicio y los Jobs ante la desconexión del cliente | Alta | TEST | TC-008 (paso 5) | `verif/results/<run-id>/tc-008-*` | Pendiente de ejecución | Paso 5 de `tc-008.sh` sin ejecutar |
-
-## 4.6 Administración mínima
-
-
-| Req ID | Descripción breve                                                                | Prioridad | Método | Caso(s) | Evidencia | Resultado | Defecto/Excepción |
-| ------ | --------------------------------------------------------------------------------- | --------- | ------- | ------- | --------- | --------- | ------------------ |
-| RF-23. | Rechazar y registrar solicitudes que excedan los límites configurados            | Alta      | TEST    |         |           |           |                    |
-| RF-24. | Proporcionar resumen de salud (activo, en ejecución, en cola, errores recientes) | Media     | TEST    |         |           |           |                    |
-
-## 4.7 Casos límite y concurrencia (RF-25 – RF-30)
-
-
-| Req ID | Descripción breve                                                                      | Prioridad | Método | Caso(s) | Evidencia | Resultado | Defecto/Excepción |
-| ------ | --------------------------------------------------------------------------------------- | --------- | ------- | ------- | --------- | --------- | ------------------ |
-| RF-25. | Rechazar explícitamente nuevos Jobs cuando la cola esté llena                         | Alta      | TEST    |         |           |           |                    |
-| RF-26. | Mantener estado coherente ante dos cancelaciones concurrentes del mismo Job             | Alta      | TEST    |         |           |           |                    |
-| RF-27. | Manejar solicitudes duplicadas o reenviadas sin estados contradictorios                 | Alta      | TEST    |         |           |           |                    |
-| RF-28. | Mantener estado coherente si el cliente se desconecta durante una solicitud             | Alta      | TEST    |         |           |           |                    |
-| RF-29. | Detectar terminación inesperada del hijo, liberar recursos y registrar estado terminal | Alta | TEST | TC-008 (pasos 1-4) | `verif/results/run-2026-10-30-tc008-2-correccion/` (pasos 1-3) | Pendiente | Pasos 1-3 (fallo de `fork`): PASS; paso 4 (Job terminado por señal) sin ejecutar. Caso dedicado del plan: TC-020 |
-| RF-30. | Aplicar política de escalamiento si un Job no termina tras la cancelación normal | Alta | TEST | TC-005 (paso 6) | `verif/results/<run-id>/tc-005-*` | Pendiente de ejecución | Paso 6 de `tc-005.sh` sin ejecutar. Caso dedicado del plan: TC-021 |
+| Req ID | Descripción breve                                                                      | Prioridad | Método | Caso(s) | Evidencia                                  | Resultado | Defecto/Excepción |
+| ------ | -------------------------------------------------------------------------------------- | --------- | ------ | ------- | ------------------------------------------ | --------- | ----------------- |
+| RF-25  | Rechazar explícitamente nuevos Jobs cuando la cola esté llena                          | Alta      | TEST   | TC-016  | `verif/results/run-2026-12-01-02/tc-016-*` | PASS      | También Catch2 `[queue][RF-25]`. |
+| RF-26  | Mantener estado coherente ante dos cancelaciones concurrentes del mismo Job            | Alta      | TEST   | TC-017  | `verif/results/run-2026-12-01-02/tc-017-*` | PASS      | También Catch2 `[cancel][TC-017][RF-26]`. |
+| RF-27  | Manejar solicitudes duplicadas o reenviadas sin estados contradictorios                | Alta      | TEST   | TC-018  | `verif/results/run-2026-12-01-02/tc-018-*` | PASS      | También Catch2 `[submit][TC-018]`. |
+| RF-28  | Mantener estado coherente si el cliente se desconecta durante una solicitud            | Alta      | TEST   | TC-019  | `verif/results/run-2026-12-01-02/tc-019-*` | PASS      | —                 |
+| RF-29  | Detectar terminación inesperada del hijo, liberar recursos y registrar estado terminal | Alta      | TEST   | TC-020  | `verif/results/run-2026-12-01-02/tc-020-*` | PASS      | TC-020 confirma el paso 4 de `tc-008.sh`; pasos 1-4 de TC-008 también PASS. |
+| RF-30  | Aplicar política de escalamiento si un Job no termina tras la cancelación normal       | Alta      | TEST   | TC-021  | `verif/results/run-2026-12-01-02/tc-021-*` | PASS      | —                 |
 
 ---
 
-# 5. Requisitos No Funcionales
+## 5. Requisitos no funcionales
 
 Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 
-## 5.1 Plataforma y construcción
+### 5.1 Plataforma, construcción y capacidad
 
+| Req ID | Descripción breve                                                 | Prioridad | Método            | Caso(s) | Evidencia                                   | Resultado | Defecto/Excepción |
+| ------ | ----------------------------------------------------------------- | --------- | ----------------- | ------- | ------------------------------------------- | --------- | ----------------- |
+| RNF-01 | Compilar y ejecutar en la distribución Linux declarada            | Alta      | TEST              | TC-014  | `verif/results/run-2026-12-01-02/tc-014-*`  | PASS      | Ubuntu (WSL2). |
+| RNF-02 | Construcción reproducible desde un clon limpio                    | Alta      | TEST / INSPECTION | TC-014  | `verif/results/run-2026-12-01-02/tc-014-*`  | PASS      | En WSL2 requiere `TMPDIR` en el mismo sistema de archivos que el repo (ver TC-014). |
+| RNF-03 | Operar normalmente sin privilegios de root                        | Alta      | TEST              | TC-014  | `verif/results/run-2026-12-01-02/tc-014-*`  | PASS      | —                 |
+| RNF-04 | Mantener al menos 3 Jobs simultáneos con límite configurado en 3  | Alta      | TEST              | TC-002  | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
+| RNF-05 | Consultar estado en ≤ 1 s con 100 Jobs almacenados                | Media     | TEST              | TC-004  | `verif/results/run-2026-12-01-02/tc-004-*`  | PASS      | Tiempos en `tc-004-tiempos.txt`. |
+| RNF-06 | Soportar al menos 500 registros de Jobs sin pérdida de metadata   | Alta      | TEST              | TC-028  | `verif/results/<run-id>/tc-028-*`           | Pendiente | TC-028 por crear. |
+| RNF-07 | No iniciar más procesos que el límite de concurrencia             | Alta      | TEST              | TC-002  | `verif/results/run-2026-12-01-02/tc-002-*`  | PASS      | —                 |
 
-| Req ID  | Descripción breve                                                 | Prioridad | Método           | Caso(s) | Evidencia                          | Resultado | Defecto/Excepción |
-| ------- | ------------------------------------------------------------------ | --------- | ----------------- | ------- | ---------------------------------- | --------- | ------------------ |
-| RNF-01. | Compilar y ejecutar en la distribución Linux declarada            | Alta      | TEST              |         |                                    |           |                    |
-| RNF-02. | Construcción reproducible desde un clon limpio                    | Alta      | TEST / INSPECTION |         |                                    |           |                    |
-| RNF-03. | Operar normalmente sin privilegios de root                         | Alta      | TEST              |         |                                    |           |                    |
-| RNF-04. | Mantener al menos 3 Jobs simultáneos con límite configurado en 3 | Alta      | TEST              | TC-002  | `verif/results/run-2026-10-27-01/` | PASS      | -                  |
-| RNF-05. | Consultar estado en ≤ 1 s con 100 Jobs almacenados | Media | TEST | TC-004 | `verif/results/<run-id>/tc-004-tiempos.txt` | Pendiente de ejecución | Paso 5 de `tc-004.sh` sin ejecutar |
-| RNF-06. | Soportar al menos 500 registros de Jobs sin pérdida de metadata   | Alta      | TEST              |         |                                    |           |                    |
-| RNF-07. | No iniciar más procesos que el límite de concurrencia            | Alta      | TEST              | TC-002  | `verif/results/run-2026-10-27-01/` | PASS      | -                  |
+### 5.2 Confiabilidad y seguridad
 
-## 5.2 Confiabilidad y recuperación
+| Req ID | Descripción breve                                                      | Prioridad | Método                | Caso(s)        | Evidencia                                              | Resultado | Defecto/Excepción |
+| ------ | ---------------------------------------------------------------------- | --------- | --------------------- | -------------- | ------------------------------------------------------ | --------- | ----------------- |
+| RNF-08 | Una solicitud inválida o una desconexión no termina el servicio        | Alta      | TEST                  | TC-008, TC-012 | `verif/results/run-2026-12-01-02/{tc-008-*,tc-012-*}`  | PASS      | DEF-01 corregido; TC-008 40/40. |
+| RNF-09 | La terminación anormal de un Job no afecta a otros Jobs                | Crítica   | TEST                  | TC-008         | `verif/results/run-2026-12-01-02/tc-008-*`             | PASS      | TC-008 completo PASS (40/40). |
+| RNF-10 | Tras reinicio, no reportar RUNNING un proceso que ya no se controla    | Alta      | TEST                  | TC-007         | `verif/results/run-2026-12-01-02/tc-007-*`             | PASS      | —                 |
+| RNF-11 | Evitar archivos persistentes parcialmente actualizados                 | Alta      | TEST / INSPECTION     | TC-007         | `verif/results/run-2026-12-01-02/tc-007-*`             | PASS      | `integrity_check` tras `kill -9` (paso 3). |
+| RNF-12 | No escuchar en interfaces públicas por defecto                         | Crítica   | INSPECTION / TEST     | TC-011         | `verif/results/run-2026-12-01-02/tc-011-*`             | PASS      | —                 |
+| RNF-13 | Limitar acceso remoto a localhost, subredes privadas autorizadas o VPN | Crítica   | TEST                  | TC-011         | `verif/results/run-2026-12-01-02/tc-011-*`             | PASS      | —                 |
+| RNF-14 | Validar longitud y formato de todos los mensajes de red                | Alta      | TEST                  | TC-012         | `verif/results/run-2026-12-01-02/tc-012-*`             | PASS      | También Catch2 `[codec]`. |
+| RNF-15 | No exponer secretos ni configuración sensible en los registros         | Alta      | INSPECTION / TEST     | TC-029         | `verif/results/<run-id>/tc-029-*`                      | Pendiente | TC-029 por crear. Hay una revisión manual previa en `docs/modelo-de-amenazas.md` §2. |
+| RNF-16 | Aplicar mínimo privilegio y documentar el modelo de amenazas básico    | Alta      | ANALYSIS / INSPECTION | TC-030         | `verif/results/<run-id>/tc-030-*`                      | Pendiente | TC-030 por crear. Insumo existente: `docs/modelo-de-amenazas.md` y TC-014 (sin root). |
 
+### 5.3 Mantenibilidad y calidad
 
-| Req ID  | Descripción breve                                                     | Prioridad | Método               | Caso(s)        | Evidencia | Resultado | Defecto/Excepción |
-| ------- | ---------------------------------------------------------------------- | --------- | --------------------- | -------------- | --------- | --------- | ------------------ |
-| RNF-08. | Una solicitud inválida o una desconexión no termina el servicio | Alta | TEST | TC-008, TC-012 | `verif/results/<run-id>/tc-008-*` | Pendiente de ejecución | Paso 5 de `tc-008.sh` sin ejecutar; TC-012 aún no existe |
-| RNF-09. | La terminación anormal de un Job no afecta a otros Jobs | Crítica | TEST | TC-008 | `verif/results/run-2026-10-30-tc008-2-correccion/` (pasos 1-3) | Pendiente | Pasos 1-3: PASS; paso 4 sin ejecutar |
-| RNF-10. | Tras reinicio, no reportar RUNNING un proceso que ya no se controla | Alta | TEST | TC-007 | `verif/results/<run-id>/tc-007-*` | Pendiente de ejecución | `tc-007.sh` sin ejecutar |
-| RNF-11. | Evitar archivos persistentes parcialmente actualizados | Alta | TEST / INSPECTION | TC-007 | `verif/results/<run-id>/tc-007-*` | Pendiente de ejecución | Paso 3 de `tc-007.sh` (`integrity_check` tras `kill -9`) sin ejecutar |
-| RNF-12. | No escuchar en interfaces públicas por defecto                        | Crítica  | INSPECTION / TEST     |                |           |           |                    |
-| RNF-13. | Limitar acceso remoto a localhost, subredes privadas autorizadas o VPN | Crítica  | TEST                  |                |           |           |                    |
-| RNF-14. | Validar longitud y formato de todos los mensajes de red | Alta | TEST | TC-008 (paso 5) | `verif/results/<run-id>/tc-008-*` | Pendiente de ejecución | Paso 5 de `tc-008.sh` sin ejecutar; también cubierto por Catch2 `[codec]` |
-| RNF-15. | No exponer secretos ni configuración sensible en los registros        | Alta      | INSPECTION / TEST     |                |           |           |                    |
-| RNF-16. | Aplicar mínimo privilegio y documentar el modelo de amenazas básico  | Alta      | ANALYSIS / INSPECTION |                |           |           |                    |
+| Req ID | Descripción breve                                                    | Prioridad | Método            | Caso(s) | Evidencia                          | Resultado | Defecto/Excepción |
+| ------ | -------------------------------------------------------------------- | --------- | ----------------- | ------- | ---------------------------------- | --------- | ----------------- |
+| RNF-17 | Código modular, con responsabilidades identificables y sin monolitos | Alta      | INSPECTION        | TC-031  | `verif/results/<run-id>/tc-031-*`  | Pendiente | TC-031 por crear. |
+| RNF-18 | Documentar interfaces públicas y decisiones relevantes               | Alta      | INSPECTION        | TC-031  | `verif/results/<run-id>/tc-031-*`  | Pendiente | TC-031 por crear. Insumo: ADR-001 a ADR-009. |
+| RNF-19 | Compilar sin advertencias nuevas bajo las opciones acordadas         | Alta      | TEST / INSPECTION | TC-032  | `verif/results/<run-id>/tc-032-*`  | Pendiente | TC-032 por crear. Evidencia preliminar: `run-2026-12-01-02/build-limpio.txt`, build limpio con `-Wall -Wextra -Wpedantic` y 0 advertencias. |
+| RNF-20 | Ejecutar las pruebas automatizadas con un único comando documentado  | Alta      | TEST              | TC-033  | `verif/results/<run-id>/tc-033-*`  | Pendiente | TC-033 por crear. Evidencia preliminar: `ctest --test-dir build` da 121/121 en `run-2026-12-01-02/unit-tests-all.txt`. |
 
-## 5.3 Mantenibilidad
+### 5.4 Observabilidad y usabilidad
 
+| Req ID | Descripción breve                                                    | Prioridad | Método            | Caso(s) | Evidencia                                  | Resultado | Defecto/Excepción |
+| ------ | -------------------------------------------------------------------- | --------- | ----------------- | ------- | ------------------------------------------ | --------- | ----------------- |
+| RNF-21 | Errores con operación, causa y acción sugerida cuando sea posible    | Media     | TEST / INSPECTION | TC-015  | `verif/results/run-2026-12-01-02/tc-015-*` | PASS      | Paso 2 de TC-015. |
+| RNF-22 | La bitácora permite correlacionar una solicitud con su Job           | Alta      | TEST              | TC-026  | `verif/results/<run-id>/tc-026-*`          | Pendiente | TC-026 por crear. |
+| RNF-23 | Un tercero instala, inicia, envía y consulta un Job solo con la guía | Alta      | DEMO              | TC-015  | `verif/results/<run-id>/TC-015/demo.txt`   | Pendiente | Falta el paso 3 de TC-015 (demo con un tercero). Además, `README.md` y `USER_MANUAL.md` aún dicen que no hay acceso remoto. |
 
-| Req ID  | Descripción breve                                                    | Prioridad | Método           | Caso(s) | Evidencia | Resultado | Defecto/Excepción |
-| ------- | --------------------------------------------------------------------- | --------- | ----------------- | ------- | --------- | --------- | ------------------ |
-| RNF-17. | Código modular, con responsabilidades identificables y sin monolitos | Alta      | INSPECTION        |         |           |           |                    |
-| RNF-18. | Documentar interfaces públicas y decisiones relevantes               | Alta      | INSPECTION        |         |           |           |                    |
-| RNF-19. | Compilar sin advertencias nuevas bajo las opciones acordadas          | Alta      | TEST / INSPECTION |         |           |           |                    |
-| RNF-20. | Ejecutar las pruebas automatizadas con un único comando documentado  | Alta      | TEST              |         |           |           |                    |
+### 5.5 Calidad de red
 
-## 5.4 Observabilidad y usabilidad
+| Req ID | Descripción breve                                                        | Prioridad | Método            | Caso(s)        | Evidencia                                              | Resultado | Defecto/Excepción |
+| ------ | ------------------------------------------------------------------------ | --------- | ----------------- | -------------- | ------------------------------------------------------ | --------- | ----------------- |
+| RNF-24 | Tolerar mensajes fragmentados y múltiples solicitudes secuenciales       | Alta      | TEST              | TC-012         | `verif/results/run-2026-12-01-02/tc-012-*`             | PASS      | También Catch2 `[connection]`. |
+| RNF-25 | Liberar sockets y procesos hijos al cerrar                               | Alta      | TEST              | TC-009         | `verif/results/run-2026-12-01-02/tc-009-*`             | PASS      | —                 |
+| RNF-26 | Demostración remota solo en red privada o VPN, sin exposición a Internet | Crítica   | INSPECTION / DEMO | TC-010, TC-011 | `verif/results/run-2026-12-01-02/{tc-010-*,tc-011-*}`  | Pendiente | TC-010 y TC-011 PASS en loopback. Falta la demo entre dos equipos de una LAN/VPN real. |
 
+### 5.6 Consistencia, recuperación y presión de carga
 
-| Req ID  | Descripción breve                                                     | Prioridad | Método           | Caso(s) | Evidencia | Resultado | Defecto/Excepción |
-| ------- | ---------------------------------------------------------------------- | --------- | ----------------- | ------- | --------- | --------- | ------------------ |
-| RNF-21. | Errores con operación, causa y acción sugerida cuando sea posible    | Media     | TEST / INSPECTION |         |           |           |                    |
-| RNF-22. | La bitácora permite correlacionar una solicitud con su Job            | Alta      | TEST              |         |           |           |                    |
-| RNF-23. | Un tercero instala, inicia, envía y consulta un Job solo con la guía | Alta      | DEMO              |         |           |           |                    |
-
-## 5.5 Red y comunicación
-
-
-| Req ID  | Descripción breve                                                         | Prioridad | Método           | Caso(s) | Evidencia                                          | Resultado | Defecto/Excepción |
-| ------- | -------------------------------------------------------------------------- | --------- | ----------------- | ------- | -------------------------------------------------- | --------- | ------------------ |
-| RNF-24. | Tolerar mensajes fragmentados y múltiples solicitudes secuenciales        | Alta      | TEST              |         |                                                    |           |                    |
-| RNF-25. | Liberar sockets y procesos hijos al cerrar                                 | Alta      | TEST              | TC-009  | `verif/results/run-2026-10-30-inc02-3-correccion/` | PASS      | -                  |
-| RNF-26. | Demostración remota solo en red privada o VPN, sin exposición a Internet | Crítica  | INSPECTION / DEMO |         |                                                    |           |                    |
-
-## 5.6 Consistencia y robustez (RNF-27 – RNF-34)
-
-
-| Req ID  | Descripción breve                                                                     | Prioridad | Método               | Caso(s) | Evidencia                                          | Resultado | Defecto/Excepción                                                                                            |
-| ------- | -------------------------------------------------------------------------------------- | --------- | --------------------- | ------- | -------------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------- |
-| RNF-27. | Transiciones de estado consistentes ante solicitudes concurrentes                      | Alta      | TEST                  |         |                                                    |           |                                                                                                               |
-| RNF-28. | Actualizaciones persistentes atómicas o recuperables | Alta | TEST / ANALYSIS | TC-007 | `verif/results/<run-id>/tc-007-*` | Pendiente de ejecución | Paso 3 de `tc-007.sh` sin ejecutar |
-| RNF-29. | Backpressure o rechazo explícito al alcanzar límites (cola, memoria, fds, clientes)  | Alta      | TEST                  |         |                                                    |           |                                                                                                               |
-| RNF-30. | No dejar procesos huérfanos tras un cierre o falla | Alta | TEST | TC-009, TC-007 | `verif/results/run-2026-10-30-inc02-3-correccion/` (TC-009) | Pendiente | TC-009: PASS (cierre controlado); caída abrupta en TC-007 sin ejecutar |
-| RNF-31. | Recuperación que distingue pendientes, terminados e interrumpidos | Alta | TEST | TC-007 | `verif/results/<run-id>/tc-007-*` | Pendiente de ejecución | `tc-007.sh` sin ejecutar |
-| RNF-32. | Versión de protocolo y rechazo explícito de mensajes incompatibles                   | Alta      | TEST                  |         |                                                    |           |                                                                                                               |
-| RNF-33. | Pruebas de estrés que demuestren liberación de memoria, procesos, archivos y sockets | Alta      | TEST / ANALYSIS       |         |                                                    |           |                                                                                                               |
-| RNF-34. | Decisiones de seguridad, consistencia o recuperación con análisis de riesgo y prueba | Alta      | INSPECTION / ANALYSIS |         |                                                    |           |                                                                                                               |
+| Req ID | Descripción breve                                                                    | Prioridad | Método                | Caso(s)        | Evidencia                                             | Resultado | Defecto/Excepción |
+| ------ | ------------------------------------------------------------------------------------ | --------- | --------------------- | -------------- | ----------------------------------------------------- | --------- | ----------------- |
+| RNF-27 | Transiciones de estado consistentes ante solicitudes concurrentes                    | Alta      | TEST                  | TC-017         | `verif/results/run-2026-12-01-02/tc-017-*`            | PASS      | —                 |
+| RNF-28 | Actualizaciones persistentes atómicas o recuperables                                 | Alta      | TEST / ANALYSIS       | TC-022         | `verif/results/run-2026-12-01-02/tc-022-*`            | PASS      | También Catch2 `[sqlite][TC-022]`. |
+| RNF-29 | Backpressure o rechazo explícito al alcanzar límites (cola, memoria, fds, clientes)  | Alta      | TEST                  | TC-016         | `verif/results/run-2026-12-01-02/tc-016-*`            | PASS      | Cubre el límite de cola. No hay límite de conexiones por cliente (ver `docs/modelo-de-amenazas.md` §3). |
+| RNF-30 | No dejar procesos huérfanos tras un cierre o falla                                   | Alta      | TEST                  | TC-009, TC-020 | `verif/results/run-2026-12-01-02/{tc-009-*,tc-020-*}` | PASS      | —                 |
+| RNF-31 | Recuperación que distingue pendientes, terminados e interrumpidos                    | Alta      | TEST                  | TC-007, TC-022 | `verif/results/run-2026-12-01-02/{tc-007-*,tc-022-*}` | PASS      | —                 |
+| RNF-32 | Versión de protocolo y rechazo explícito de mensajes incompatibles                   | Alta      | TEST                  | TC-023         | `verif/results/run-2026-12-01-02/tc-023-*`            | PASS      | —                 |
+| RNF-33 | Pruebas de estrés que demuestren liberación de memoria, procesos, archivos y sockets | Alta      | TEST / ANALYSIS       | TC-024         | `verif/results/<run-id>/tc-024-*`                     | Pendiente | TC-024 por crear (definido en el Plan de Verificación). |
+| RNF-34 | Decisiones de seguridad, consistencia o recuperación con análisis de riesgo y prueba | Alta      | INSPECTION / ANALYSIS | TC-034         | `verif/results/<run-id>/tc-034-*`                     | Pendiente | TC-034 por crear. Insumo: ADR-003 a ADR-009 y `docs/modelo-de-amenazas.md`. |
 
 ---
 
-# 6. Regla para actualizar la matriz
+## 6. Defectos
+
+| ID | Descripción | Requisitos afectados | Evidencia | Estado |
+| -- | ----------- | -------------------- | --------- | ------ |
+| DEF-01 | Si un cliente cierra su lado de lectura antes de recibir la respuesta, el servidor muere por SIGPIPE (código 141) y el Job en ejecución se ve afectado. `Connection` escribía con `::write()` sin `MSG_NOSIGNAL` y el proceso no ignora SIGPIPE. Ya aparecía en `run-2026-11-04-0038`. | RF-22, RNF-08 | Antes: `verif/results/run-2026-12-01-01/tc-008-output.txt` (FAIL). Después: `verif/results/run-2026-12-01-02/tc-008-output.txt` (PASS) | **Corregido** en `run-2026-12-01-02`: `Connection::on_writable()` usa `send(..., MSG_NOSIGNAL)`; EPIPE solo cierra esa conexión. Regresión Catch2 `[connection][DEF-01]` (`def-01-regresion.txt`). TC-008 pasa 40/40. Registrado como [INC-07](../../docs/incidents/07-sigpipe-al-responder.md). Falta hacer commit de la corrección. |
+| DEF-02 | Un Job terminado por una señal guardaba `exit_code` = `-1` (marcador interno del lanzador), aunque el manual y el modelo del Job (`src/domain/job.hpp`) indican que `exit_code` es `null` si no hubo salida normal. Detectado en TC-006, paso 6. | RF-07 | Antes: `verif/results/run-2026-12-01-01/tc-006-output.txt` (`exit_code` = `-1`). Después: `verif/results/run-2026-12-01-02/tc-006-output.txt` (comprobación 18 en `[OK]`) | **Corregido**: `JobManager::on_child_exit()` guarda `exit_code` solo si no hubo señal. Prueba Catch2 en `tests/test_job_manager.cpp`. Falta hacer commit. |
+
+---
+
+## 7. Casos planeados sin crear
+
+Los siguientes casos están asignados en esta matriz pero todavía no existen en `verif/test-cases/`. TC-024 está definido en el Plan de Verificación; TC-025 a TC-034 son nuevos y deben agregarse al Plan.
+
+| Caso | Requisitos |
+| ---- | ---------- |
+| TC-024 | RNF-33 |
+| TC-025 | RF-04 |
+| TC-026 | RF-14, RNF-22 |
+| TC-027 | RF-23 |
+| TC-028 | RNF-06 |
+| TC-029 | RNF-15 |
+| TC-030 | RNF-16 |
+| TC-031 | RNF-17, RNF-18 |
+| TC-032 | RNF-19 |
+| TC-033 | RNF-20 |
+| TC-034 | RNF-34 |
+
+---
+
+## 8. Regla para actualizar la matriz
 
 Cada vez que se modifique un requisito, caso de verificación o decisión técnica se deberá revisar esta matriz.
 
@@ -229,34 +260,31 @@ Los cambios de alcance deberán quedar registrados mediante el mecanismo de Chan
 
 ---
 
-# 7. Resumen de cobertura
+## 9. Resumen de cobertura
 
+| Categoría      | Total requisitos | Con caso asignado | Con caso existente y ejecutado | PASS   | FAIL  | Pendiente | Verificado (PASS) |
+| -------------- | ---------------: | ----------------: | -----------------------------: | -----: | ----: | --------: | ----------------: |
+| Funcionales    |               30 |                30 |                             27 |     27 |     0 |         3 |               90% |
+| No funcionales |               34 |                34 |                             24 |     22 |     0 |        12 |               65% |
+| **Total**      |           **64** |            **64** |                         **51** | **49** | **0** |    **15** |           **77%** |
 
-| Categoría      | Total requisitos | Requisitos trazados | Cobertura |
-| -------------- | ---------------: | ------------------: | --------: |
-| Funcionales    |               30 |                  16 |       53% |
-| No funcionales |               34 |                  12 |       35% |
-| **Total**      |           **64** |              **28** |   **44%** |
-
-> La cobertura anterior representa **trazabilidad documental**, no significa que los requisitos ya estén verificados.
+> "Con caso asignado" es trazabilidad documental: incluye los casos planeados de la sección 7. "Verificado" solo cuenta los requisitos con resultado PASS en la corrida `run-2026-12-01-02`. RNF-23 y RNF-26 tienen caso ejecutado, pero siguen pendientes porque falta la demostración.
 
 ---
 
-# 8. Criterios de aceptación de la matriz
+## 10. Criterios de aceptación de la matriz
 
 Antes de la entrega final se deberá verificar:
 
-- [ ]  Todos los RF obligatorios tienen al menos un método de verificación.
-- [ ]  Todos los RNF obligatorios tienen al menos un método de verificación.
-- [ ]  Todos los requisitos tienen al menos un caso asociado.
-- [ ]  Todos los casos tienen evidencia almacenada.
-- [ ]  Los resultados `FAIL` tienen un defecto o excepción asociado.
-- [ ]  Los resultados `BLOCKED` tienen una justificación.
-- [ ]  No existen requisitos obligatorios sin trazabilidad.
-- [ ]  No existen casos de verificación sin requisitos asociados.
-- [ ]  Las evidencias corresponden a la versión/commit evaluado.
-- [ ]  Los resultados finales fueron revisados.
-- [ ]  Los casos críticos tienen evidencia reproducible.
+- [x]  Todos los RF obligatorios tienen al menos un método de verificación.
+- [x]  Todos los RNF obligatorios tienen al menos un método de verificación.
+- [x]  Todos los requisitos tienen al menos un caso asociado.
+- [ ]  Todos los casos tienen evidencia almacenada. *(faltan TC-024 a TC-034 y la demo de TC-015)*
+- [x]  Los resultados `FAIL` tienen un defecto o excepción asociado. *(no hay FAIL; DEF-01 corregido)*
+- [x]  Los resultados `BLOCKED` tienen una justificación. *(no hay BLOCKED)*
+- [x]  No existen requisitos obligatorios sin trazabilidad.
+- [x]  No existen casos de verificación sin requisitos asociados.
+- [x]  Las evidencias corresponden a la versión/commit evaluado. *(`c4edbfb` + correcciones DEF-01 y DEF-02, `run-2026-12-01-02`; actualizar el hash al hacer commit)*
+- [ ]  Los resultados finales fueron revisados. *(falta revisión por un segundo integrante)*
+- [ ]  Los casos críticos tienen evidencia reproducible. *(RNF-26 requiere la demo en LAN/VPN)*
 - [ ]  La matriz coincide con la versión final de RF/RNF.
-
----

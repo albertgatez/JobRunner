@@ -61,7 +61,8 @@ save_status "exit 0" "$Z"; save_status "exit 42" "$X"; save_status "SIGKILL" "$K
 check "exit 0 -> SUCCEEDED con exit_code 0" jcheck "$Z" "j['state']=='SUCCEEDED' and j.get('exit_code')==0"
 check "exit 42 -> FAILED con exit_code 42" jcheck "$X" "j['state']=='FAILED' and j.get('exit_code')==42"
 check "terminado por SIGKILL -> FAILED con exit_signal 9" jcheck "$K" "j['state']=='FAILED' and j.get('exit_signal')==9"
-echo "exit_code registrado para el Job terminado por señal: '$(field "$K" exit_code)' (el manual indica null)"
+echo "exit_code registrado para el Job terminado por señal: '$(field "$K" exit_code)' (vacío = null)"
+check "terminado por SIGKILL -> sin exit_code (null, como indica el manual)" jcheck "$K" "j.get('exit_code') is None"
 check "comando inexistente -> FAILED con exit_code 127" jcheck "$N" "j['state']=='FAILED' and j.get('exit_code')==127"
 
 echo "== Paso 7: tiempos de un Job terminado (RF-07)"
@@ -69,4 +70,4 @@ check "received_at <= started_at <= finished_at" jcheck "$M" "j['received_at'] <
 check "un Job terminado por señal también registra finished_at" jcheck "$K" "'finished_at' in j"
 
 stop_tc
-finish_tc TC-006 17
+finish_tc TC-006 18

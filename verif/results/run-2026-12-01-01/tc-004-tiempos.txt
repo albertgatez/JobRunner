@@ -1,0 +1,4 @@
+status 1 con 107 Jobs: 13 ms
+status 53 con 107 Jobs: 13 ms
+status 107 con 107 Jobs: 10 ms
+list con 107 Jobs: 22 ms (informativo)

@@ -79,4 +79,4 @@ La función `is_valid_transition()` (`job.cpp`) es la única fuente de verdad. C
 - **TC-009 (Cierre sin procesos huérfanos):** verifica cierre controlado, espera y escalamiento a `SIGKILL`.
 - **Pruebas Catch2 con etiqueta `[TC-007]`:** `tests/test_recovery.cpp` y `tests/test_sqlite_job_store.cpp` cubren restauración, orden FIFO y persistencia de datos.
 
-El estado y la evidencia de los casos están en [Verificación](../../verif/README.md).
+El estado y la evidencia de los casos están en la [matriz de trazabilidad](../../verif/verification-plan/traceability-matrix.md).

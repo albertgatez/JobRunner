@@ -1,0 +1,9 @@
+DEF-01 — prueba de regresion Catch2 [DEF-01] (tests/network/connection_test.cpp)
+Sin la correccion (connection.cpp de c4edbfb): ./build/jobrunner_tests "[DEF-01]" termino con codigo 141 (SIGPIPE) (verificado el 2026-12-01).
+Con la correccion (send + MSG_NOSIGNAL):
+Filters: [DEF-01]
+Randomness seeded to: 1622300619
+===============================================================================
+All tests passed (5 assertions in 1 test case)
+
+exit=0

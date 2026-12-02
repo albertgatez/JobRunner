@@ -1,0 +1,23 @@
+== TC-011 run-id=run-2026-12-01-02 commit=c4edbfb
+== Caso A: sin --allow-network (debe rechazar toda conexión TCP)
+respuesta: error: el servicio no respondio (¿esta corriendo?) (rc=1)
+[OK]   el cliente no recibe respuesta (rc != 0)
+[OK]   el log advierte que --tcp-port está activo sin ninguna red permitida
+[OK]   el log registra el rechazo con IP:puerto
+== Caso B: con --allow-network 127.0.0.1 (debe aceptar)
+verif/scripts/tc-011.sh: line 34: 59482 Killed                     "$SERVER_BIN" "$SOCK_A" 2 --data-dir "$DATA_A" --tcp-port "$PORT_A" --tcp-bind 127.0.0.1 > "$RESULTS_DIR/tc-011-caso-a-server.log" 2>&1
+respuesta: {
+  "ok": true,
+  "queued": 0,
+  "recent_failures": 0,
+  "running": 0,
+  "status": "running",
+  "version": 1
+} (rc=0)
+[OK]   el cliente recibe respuesta (rc = 0)
+[OK]   la respuesta es un health válido
+== Inspección: bind por defecto (RNF-12)
+verif/scripts/tc-011.sh: line 60: 59491 Killed                     "$SERVER_BIN" "$SOCK_B" 2 --data-dir "$DATA_B" --tcp-port "$PORT_B" --tcp-bind 127.0.0.1 --allow-network 127.0.0.1 > "$RESULTS_DIR/tc-011-caso-b-server.log" 2>&1
+[OK]   ServerOptions::tcp_bind por defecto es 127.0.0.1, nunca 0.0.0.0
+== Comprobaciones ejecutadas: 6 (esperadas: 6) | fallos: 0
+RESULTADO TC-011: PASS

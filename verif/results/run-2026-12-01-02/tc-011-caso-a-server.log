@@ -1,0 +1,6 @@
+2026-12-01T17:58:48 [INFO] base de datos: /home/santi/.tmp-verif/tmp.dvRGlWgRH5/jobrunner.db
+2026-12-01T17:58:48 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T17:58:48 [INFO] acceso remoto TCP habilitado en 127.0.0.1:19011 (0 red(es) permitida(s))
+2026-12-01T17:58:48 [INFO] advertencia: --tcp-port esta activo pero no hay ninguna red permitida (--allow-network); ninguna conexion remota sera aceptada
+2026-12-01T17:58:48 [INFO] JobRunner escuchando en /tmp/jobrunner-tc011a.sock
+2026-12-01T17:58:49 [INFO] conexion TCP rechazada (fuera de la allowlist): tcp:127.0.0.1:60782
