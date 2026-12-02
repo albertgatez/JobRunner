@@ -1,7 +1,7 @@
 # CR-01 — Renombrar los comandos del CLI a la "nomenclatura Juan"
 
 - Fecha: 2026-12-01 (propuesta original: issue #35, 2026-10-03)
-- Solicitante: equipo (issue #35). [Confirmar si el cliente lo pidió o lo aprobó como Change Request formal]
+- Solicitante: equipo (issue #35).
 - Contexto y motivación:
   - El issue #35 propone, "para mayor originalidad", cambiar el nombre de los comandos por nombres temáticos: `JuanMuerto` (Job muerto), `JuanLazado` (obtener información de un Job), `JuanEstablo` (poner en espera un Job), `JuanCorriendo` (iniciar un Job), "y más ejemplos según la imaginación del usuario".
   - Hoy el CLI y el protocolo usan `submit`, `status`, `list`, `cancel` y `health` (ADR-008), y toda la documentación y las pruebas los usan.
@@ -51,4 +51,3 @@
   - Razón: es una función nueva después del candidato de entrega, no corrige ningún incumplimiento, y su versión completa amplía el alcance (operación de pausa) y pone en riesgo RNF-23.
   - Alternativa para una versión posterior: alias opcionales **solo en el CLI**, con una tabla cerrada de nombres, manteniendo los nombres actuales y sin tocar el protocolo. La pausa, si se quiere, debe entrar como requisito nuevo con su propio CR.
   - Al aprobarse, cerrar el issue #35 con referencia a este CR.
-- Aprobado por: [Pendiente — equipo / cliente]
