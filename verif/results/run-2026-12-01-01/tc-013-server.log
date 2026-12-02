@@ -1,0 +1,14 @@
+2026-12-01T15:30:01 [INFO] base de datos: verif/results/run-2026-12-01-01/tc-013-data/jobrunner.db
+2026-12-01T15:30:01 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T15:30:01 [INFO] acceso remoto TCP habilitado en 127.0.0.1:19013 (1 red(es) permitida(s))
+2026-12-01T15:30:01 [INFO] JobRunner escuchando en /tmp/jobrunner-tc013.sock
+2026-12-01T15:30:01 [INFO] job=1 job recibido: sleep
+2026-12-01T15:30:01 [INFO] job=1 job en ejecucion (pid 15897)
+2026-12-01T15:30:01 [INFO] job=2 job recibido: sleep
+2026-12-01T15:30:01 [INFO] job=2 job encolado, en espera de cupo
+2026-12-01T15:30:02 [INFO] job=1 job finalizado (codigo -1)
+2026-12-01T15:30:02 [INFO] job=2 job en ejecucion (pid 15920)
+2026-12-01T15:30:02 [INFO] job=2 job finalizado (codigo -1)
+2026-12-01T15:30:02 [INFO] job=3 job recibido: comando-que-no-existe-xyz
+2026-12-01T15:30:02 [INFO] job=3 job en ejecucion (pid 15928)
+2026-12-01T15:30:02 [INFO] job=3 job finalizado (codigo 127)

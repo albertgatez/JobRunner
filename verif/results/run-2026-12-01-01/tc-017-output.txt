@@ -1,0 +1,24 @@
+== TC-017 run-id=run-2026-12-01-01 commit=c4edbfb
+== Paso 1: pruebas unitarias [TC-017]
+Randomness seeded to: 3548020657
+===============================================================================
+All tests passed (5 assertions in 1 test case)
+
+[OK]   pruebas unitarias [TC-017] en verde
+== Paso 2: dos cancel simultáneos sobre el mismo Job
+job: 1
+[OK]   el job arrancó (RUNNING)
+cancel A: {
+  "ok": true,
+  "version": 1
+} (rc=0)
+cancel B: {
+  "ok": true,
+  "version": 1
+} (rc=0)
+[OK]   la primera respuesta es ok:true
+[OK]   la segunda respuesta es ok:true
+[OK]   ambos clientes salieron con rc=0
+[OK]   el Job termina en un único estado consistente: CANCELED
+== Comprobaciones ejecutadas: 6 (esperadas: 6) | fallos: 0
+RESULTADO TC-017: PASS

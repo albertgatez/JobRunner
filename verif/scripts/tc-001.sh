@@ -35,9 +35,12 @@ check "no se creó un Job nuevo ($JOBS_BEFORE -> $JOBS_AFTER)" test "$JOBS_BEFOR
 
 echo "== Paso 5: JSON mal formado y JSON sin 'op'"
 R5A=$(raw_frame '{esto no es json'); echo "malformado: $R5A"
-R5B=$(raw_frame '{"x":1}');          echo "sin op:     $R5B"
+# Lleva "version":1 para que el rechazo sea por la falta de 'op' y no por la
+# validación de versión (#66), que se revisa antes.
+R5B=$(raw_frame '{"x":1,"version":1}'); echo "sin op:     $R5B"
 check "JSON mal formado -> ok=false con error" test "$(echo "$R5A" | json 'd["ok"]')" = "False"
 check "sin op -> ok=false con error"           test "$(echo "$R5B" | json 'd["ok"]')" = "False"
+check "sin op -> el error menciona 'op'"       python3 -c 'import sys; sys.exit(0 if "falta el campo" in sys.argv[1] and "op" in sys.argv[1] else 1)' "$R5B"
 
 echo "== Paso 6: el servidor sigue vivo y responde"
 R6=$(cli submit echo final); echo "$R6"

@@ -1,0 +1,10 @@
+2026-12-01T15:48:21 [INFO] base de datos: /tmp/tmp.ABEjtgn0Qf/jobrunner.db
+2026-12-01T15:48:21 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T15:48:21 [INFO] JobRunner escuchando en /tmp/jobrunner-tc009.sock
+2026-12-01T15:48:21 [INFO] job=1 job recibido: bash
+2026-12-01T15:48:21 [INFO] job=1 job en ejecucion (pid 36192)
+2026-12-01T15:48:21 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T15:48:21 [INFO] job=1 cancelado por cierre del servicio (SIGTERM al pid 36192)
+2026-12-01T15:48:26 [INFO] job=1 el proceso no termino tras SIGTERM, enviando SIGKILL al pid 36192
+2026-12-01T15:48:26 [INFO] job=1 job finalizado (codigo -1)
+2026-12-01T15:48:26 [INFO] JobRunner detenido

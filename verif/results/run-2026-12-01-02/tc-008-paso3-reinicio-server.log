@@ -1,0 +1,7 @@
+2026-12-01T17:59:29 [INFO] base de datos: /home/santi/.tmp-verif/tmp.IhA4DA6oUn/jobrunner.db
+2026-12-01T17:59:29 [INFO] job=2 job reencolado tras reinicio
+2026-12-01T17:59:29 [INFO] recuperacion completada: 1 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T17:59:29 [ERROR] job=2 no se pudo crear el proceso: fork: Resource temporarily unavailable
+2026-12-01T17:59:29 [INFO] JobRunner escuchando en /tmp/jobrunner-tc008.sock
+2026-12-01T17:59:29 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T17:59:29 [INFO] JobRunner detenido

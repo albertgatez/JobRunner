@@ -1,0 +1,38 @@
+== TC-015 run-id=run-2026-12-01-02 commit=c4edbfb
+== Paso 1: ayuda de ambos binarios
+[OK]   jobrunner-server --help termina con código 0
+[OK]   jobrunner-cli sin argumentos muestra ayuda (código != 0)
+[OK]   la ayuda del servidor documenta --allow-network
+[OK]   la ayuda del servidor documenta --tcp-port
+[OK]   la ayuda del servidor documenta --tcp-bind
+[OK]   la ayuda del servidor documenta --data-dir
+== Paso 2: opción desconocida -> error accionable
+jobrunner-server: opción desconocida: --opcion-invalida
+
+uso: jobrunner-server [socket] [max_concurrentes] [opciones]
+
+  socket              ruta del socket Unix (por defecto /tmp/jobrunner.sock)
+  max_concurrentes    jobs ejecutándose a la vez (por defecto 3)
+
+opciones:
+  --data-dir DIR      directorio de datos; la base es DIR/jobrunner.db
+                      (por defecto ./data)
+  --reset-db          borra todos los registros de la base antes de arrancar
+  --tcp-port PUERTO   habilita acceso remoto por TCP en este puerto
+                      (desactivado por defecto; RNF-12)
+  --tcp-bind IP       interfaz donde escuchar por TCP (por defecto 127.0.0.1;
+                      usar la IP de la LAN/VPN autorizada para acceso remoto)
+  --allow-network CIDR  direccion o rango IPv4 permitido para TCP (ej.
+                      192.168.1.50 o 192.168.1.0/24); repetible. Sin ninguna
+                      entrada, ningun cliente remoto se acepta aunque
+                      --tcp-port este activo (valor por defecto seguro,
+                      RNF-12/RNF-13, ADR-009)
+  -h, --help          muestra esta ayuda
+[OK]   una opción inválida termina con código != 0
+[OK]   el mensaje señala la opción inválida
+[OK]   el mensaje remite a --help
+== Paso 3 (manual, no automatizable aquí): demo con un tercero (RNF-23)
+Pendiente: pedir a alguien ajeno a #64-71 que, solo con el README y --help,
+compile, inicie el servidor, envíe un submit y consulte su status.
+== Comprobaciones ejecutadas: 9 (esperadas: 9) | fallos: 0
+RESULTADO TC-015: PASS

@@ -36,3 +36,4 @@ registro es para incidentes de operación/revisión.
 | [INC-04 — Pruebas rotas en `main`](04-pruebas-rotas-en-main.md) | CERRADO | Nada |
 | [INC-05 — `Makefile` con espacios](05-makefile-sin-tabuladores.md) | EN INVESTIGACIÓN | Ejecutar `make` en `main` |
 | [INC-06 — Finales de línea mezclados](06-finales-de-linea-mezclados.md) | EN INVESTIGACIÓN | Decisión del equipo |
+| [INC-07 — SIGPIPE al responder a un cliente que cerró su lectura](07-sigpipe-al-responder.md) | CERRADO | Nada (DEF-01 en la matriz de trazabilidad) |

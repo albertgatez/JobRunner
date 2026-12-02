@@ -1,0 +1,13 @@
+2026-12-01T17:59:31 [INFO] base de datos: /home/santi/.tmp-verif/tmp.IhA4DA6oUn/jobrunner.db
+2026-12-01T17:59:31 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T17:59:31 [INFO] JobRunner escuchando en /tmp/jobrunner-tc008.sock
+2026-12-01T17:59:31 [INFO] job=1 job recibido: sleep
+2026-12-01T17:59:31 [INFO] job=1 job en ejecucion (pid 60801)
+2026-12-01T17:59:32 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:60810)
+2026-12-01T17:59:32 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:60814)
+2026-12-01T17:59:32 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:60818)
+2026-12-01T17:59:33 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:60841)
+2026-12-01T17:59:34 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T17:59:34 [INFO] job=1 cancelado por cierre del servicio (SIGTERM al pid 60801)
+2026-12-01T17:59:34 [INFO] job=1 job finalizado (codigo -1)
+2026-12-01T17:59:34 [INFO] JobRunner detenido

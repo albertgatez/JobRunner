@@ -1,0 +1,9 @@
+2026-12-01T17:59:45 [INFO] base de datos: /home/santi/.tmp-verif/tmp.rdrGOR4WLW/jobrunner.db
+2026-12-01T17:59:45 [INFO] job=10 job reencolado tras reinicio
+2026-12-01T17:59:45 [INFO] recuperacion completada: 1 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T17:59:45 [INFO] job=10 job en ejecucion (pid 61410)
+2026-12-01T17:59:45 [INFO] JobRunner escuchando en /tmp/jobrunner-tc007.sock
+2026-12-01T17:59:46 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T17:59:46 [INFO] job=10 cancelado por cierre del servicio (SIGTERM al pid 61410)
+2026-12-01T17:59:46 [INFO] job=10 job finalizado (codigo -1)
+2026-12-01T17:59:46 [INFO] JobRunner detenido

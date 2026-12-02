@@ -1,0 +1,13 @@
+== TC-020 run-id=run-2026-12-01-03 commit=6e6e49a
+== Ejecutando tc-008.sh (TC-020 es el paso 4 de ese script)
+tc-008.sh terminó con código 0 (ver verif/results/run-2026-12-01-03/tc-020-tc-008-output.txt)
+nota: tc-008.sh en conjunto cubre más que TC-020 (pasos 1-3 simulan fallos de
+fork() con prlimit, lo que requiere ejecutarse como usuario no-root para que
+RLIMIT_NPROC se respete; en un entorno root esos pasos pueden fallar sin que
+eso afecte lo que TC-020 realmente verifica: el paso 4). Por eso aquí solo se
+exige el paso 4, no el resultado global del script.
+[OK]   el Job SIGSEGV queda FAILED con exit_signal 11
+[OK]   el servidor sigue vivo tras la terminación por señal
+[OK]   los demás Jobs no se vieron afectados
+== Comprobaciones ejecutadas: 3 (esperadas: 3) | fallos: 0
+RESULTADO TC-020: PASS

@@ -1,0 +1,7 @@
+uso: jobrunner-cli <endpoint> submit <comando> [args...]
+     jobrunner-cli <endpoint> status <id>
+     jobrunner-cli <endpoint> list [estado]
+     jobrunner-cli <endpoint> cancel <id>
+     jobrunner-cli <endpoint> health
+
+  <endpoint>  ruta de socket Unix (local) o host:puerto (remoto, RF-18)

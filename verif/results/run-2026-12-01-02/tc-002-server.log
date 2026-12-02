@@ -1,0 +1,22 @@
+2026-12-01T17:57:48 [INFO] base de datos: /home/santi/.tmp-verif/tmp.ySgzNIRn3D/jobrunner.db
+2026-12-01T17:57:48 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T17:57:48 [INFO] JobRunner escuchando en /tmp/jobrunner-tc002.sock
+2026-12-01T17:57:49 [INFO] job=1 job recibido: sleep
+2026-12-01T17:57:49 [INFO] job=1 job en ejecucion (pid 56122)
+2026-12-01T17:57:49 [INFO] job=2 job recibido: sleep
+2026-12-01T17:57:49 [INFO] job=2 job en ejecucion (pid 56125)
+2026-12-01T17:57:49 [INFO] job=3 job recibido: sleep
+2026-12-01T17:57:49 [INFO] job=3 job en ejecucion (pid 56128)
+2026-12-01T17:57:49 [INFO] job=4 job recibido: sleep
+2026-12-01T17:57:49 [INFO] job=4 job encolado, en espera de cupo
+2026-12-01T17:57:49 [INFO] job=5 job recibido: sleep
+2026-12-01T17:57:49 [INFO] job=5 job encolado, en espera de cupo
+2026-12-01T17:57:49 [INFO] job=1 job finalizado (codigo -1)
+2026-12-01T17:57:49 [INFO] job=4 job en ejecucion (pid 56189)
+2026-12-01T17:57:56 [INFO] job=2 job finalizado (codigo 0)
+2026-12-01T17:57:56 [INFO] job=5 job en ejecucion (pid 56524)
+2026-12-01T17:57:57 [INFO] job=3 job finalizado (codigo 0)
+2026-12-01T17:57:58 [INFO] job=4 job finalizado (codigo 0)
+2026-12-01T17:58:06 [INFO] job=5 job finalizado (codigo 0)
+2026-12-01T17:58:06 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T17:58:06 [INFO] JobRunner detenido

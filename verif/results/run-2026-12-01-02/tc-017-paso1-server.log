@@ -1,0 +1,6 @@
+2026-12-01T17:59:21 [INFO] base de datos: /home/santi/.tmp-verif/tmp.KVQVL5AnNp/jobrunner.db
+2026-12-01T17:59:21 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T17:59:21 [INFO] JobRunner escuchando en /tmp/jobrunner-tc017.sock
+2026-12-01T17:59:21 [INFO] job=1 job recibido: sleep
+2026-12-01T17:59:21 [INFO] job=1 job en ejecucion (pid 60202)
+2026-12-01T17:59:21 [INFO] job=1 job finalizado (codigo -1)

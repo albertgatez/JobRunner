@@ -1,5 +1,6 @@
 #include "./connection.hpp"
 
+#include <sys/socket.h>
 #include <unistd.h>
 
 #include <array>
@@ -66,9 +67,14 @@ void Connection::queue_write(std::string frame) {
 }
 
 // Intenta vaciar buffer de salida al socket.
+// Usa send() con MSG_NOSIGNAL en vez de write(): si el cliente ya cerro su
+// lado de lectura, el kernel devuelve EPIPE en lugar de enviar SIGPIPE, cuya
+// accion por defecto terminaria todo el servidor (DEF-01). EPIPE cae en la
+// rama de error y solo se cierra esta conexion.
 void Connection::on_writable() {
     while (out_offset_ < out_buffer_.size()) {
-        ssize_t n = ::write(fd_, out_buffer_.data() + out_offset_, out_buffer_.size() - out_offset_);
+        ssize_t n = ::send(fd_, out_buffer_.data() + out_offset_,
+                           out_buffer_.size() - out_offset_, MSG_NOSIGNAL);
         if (n > 0) {
             out_offset_ += static_cast<std::size_t>(n);
         } else if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK)) {

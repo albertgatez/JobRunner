@@ -1,0 +1,5 @@
+2026-12-01T15:30:32 [INFO] base de datos: /tmp/tmp.3QUGw0as3l/jobrunner.db
+2026-12-01T15:30:32 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T15:30:32 [INFO] JobRunner escuchando en /tmp/jobrunner-tc023.sock
+2026-12-01T15:30:32 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:17238)
+2026-12-01T15:30:32 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:17242)
