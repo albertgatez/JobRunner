@@ -136,15 +136,21 @@ def reply(s):
     n = struct.unpack(">I", hdr)[0]; data = b""
     while len(data) < n: data += s.recv(n - len(data))
     return json.loads(data)
+# Las tramas con JSON válido llevan "version":1: el servidor valida la versión
+# antes que los demás campos (#66), y sin ella el rechazo sería por la versión
+# y no por el campo inválido que se quiere probar (#69).
 invalid = {
     "json-malformado": b'{esto no es json',
-    "op-desconocida": b'{"op":"borrar","id":1}',
-    "id-no-numerico": b'{"op":"status","id":"abc"}',
-    "args-no-texto": b'{"op":"submit","command":"echo","args":[1,2]}',
+    "op-desconocida": b'{"op":"borrar","id":1,"version":1}',
+    "id-no-numerico": b'{"op":"status","id":"abc","version":1}',
+    "args-no-texto": b'{"op":"submit","command":"echo","args":[1,2],"version":1}',
 }
 if mode in invalid:
     s = conn(); s.sendall(frame(invalid[mode])); r = reply(s)
-    print("  respuesta:", r); sys.exit(0 if r and r.get("ok") is False and r.get("error") else 1)
+    print("  respuesta:", r)
+    err = (r or {}).get("error") or ""
+    # El rechazo debe ser por el campo inválido, no por la versión del protocolo.
+    sys.exit(0 if r and r.get("ok") is False and err and "version de protocolo" not in err else 1)
 if mode == "frame-gigante":
     s = conn(); s.sendall(struct.pack(">I", (1 << 20) + 1))
     try: closed = s.recv(1) == b""

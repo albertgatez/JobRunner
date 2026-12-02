@@ -32,6 +32,7 @@ La matriz debe mantenerse actualizada durante el desarrollo y utilizarse como re
 | Entorno | Ubuntu en WSL2, usuario sin privilegios de root, CMake + GCC (C++20) |
 | Pruebas Catch2 | 121/121 PASS (`unit-tests-all.txt`), incluida la regresión `[DEF-01]` |
 | Casos de sistema | TC-001 a TC-023 ejecutados; todos PASS (TC-015 parcial: falta la demo del paso 3) |
+| Corrida complementaria | `run-2026-12-01-03` (commit `6e6e49a`, mismo código que `7ac6255`): TC-008 y TC-020 tras ajustar las tramas inválidas de `tc-008.sh`; ambos PASS |
 | Corrida anterior | `run-2026-12-01-01` (`c4edbfb` sin corrección): igual, salvo TC-008 FAIL 38/40 por DEF-01 |
 
 Salvo que se indique otra cosa, toda la evidencia de esta matriz está en `verif/results/run-2026-12-01-02/`, con archivos `tc-0XX-*` por caso.
@@ -111,7 +112,7 @@ Mínimo cubrir los **requisitos funcionales** obligatorios (RF-01 - RF-24).
 | RF-19  | Mantener la misma semántica entre operación local y remota                      | Alta      | TEST            | TC-010                          | `verif/results/run-2026-12-01-02/tc-010-*`                        | PASS      | —                 |
 | RF-20  | Restringir acceso remoto a las redes/direcciones LAN/VPN configuradas           | Crítica   | TEST / ANALYSIS | TC-011                          | `verif/results/run-2026-12-01-02/tc-011-*`                        | PASS      | —                 |
 | RF-21  | Delimitar mensajes, identificar errores y tolerar lecturas/escrituras parciales | Alta      | TEST            | TC-012                          | `verif/results/run-2026-12-01-02/tc-012-*`                        | PASS      | —                 |
-| RF-22  | Mantener el servicio y los Jobs ante la desconexión del cliente                 | Alta      | TEST            | TC-012, TC-019, TC-008 (paso 5) | `verif/results/run-2026-12-01-02/{tc-012-*,tc-019-*,tc-008-*}`    | PASS      | DEF-01 corregido: el modo `cierra-lectura` de TC-008 ya no tumba el servidor. |
+| RF-22  | Mantener el servicio y los Jobs ante la desconexión del cliente                 | Alta      | TEST            | TC-012, TC-019, TC-008 (paso 5) | `verif/results/run-2026-12-01-02/{tc-012-*,tc-019-*}`, `run-2026-12-01-03/tc-008-*`    | PASS      | DEF-01 corregido: el modo `cierra-lectura` de TC-008 ya no tumba el servidor. |
 
 ### 4.6 Administración mínima
 
@@ -153,13 +154,13 @@ Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 
 | Req ID | Descripción breve                                                      | Prioridad | Método                | Caso(s)        | Evidencia                                              | Resultado | Defecto/Excepción |
 | ------ | ---------------------------------------------------------------------- | --------- | --------------------- | -------------- | ------------------------------------------------------ | --------- | ----------------- |
-| RNF-08 | Una solicitud inválida o una desconexión no termina el servicio        | Alta      | TEST                  | TC-008, TC-012 | `verif/results/run-2026-12-01-02/{tc-008-*,tc-012-*}`  | PASS      | DEF-01 corregido; TC-008 40/40. |
-| RNF-09 | La terminación anormal de un Job no afecta a otros Jobs                | Crítica   | TEST                  | TC-008         | `verif/results/run-2026-12-01-02/tc-008-*`             | PASS      | TC-008 completo PASS (40/40). |
+| RNF-08 | Una solicitud inválida o una desconexión no termina el servicio        | Alta      | TEST                  | TC-008, TC-012 | `verif/results/run-2026-12-01-03/tc-008-*`, `run-2026-12-01-02/tc-012-*`  | PASS      | DEF-01 corregido; TC-008 40/40. Desde `run-2026-12-01-03`, las tramas inválidas de TC-008 llevan `version` y se rechazan por el campo inválido (issue #69). |
+| RNF-09 | La terminación anormal de un Job no afecta a otros Jobs                | Crítica   | TEST                  | TC-008         | `verif/results/run-2026-12-01-03/tc-008-*`             | PASS      | TC-008 completo PASS (40/40). |
 | RNF-10 | Tras reinicio, no reportar RUNNING un proceso que ya no se controla    | Alta      | TEST                  | TC-007         | `verif/results/run-2026-12-01-02/tc-007-*`             | PASS      | —                 |
 | RNF-11 | Evitar archivos persistentes parcialmente actualizados                 | Alta      | TEST / INSPECTION     | TC-007         | `verif/results/run-2026-12-01-02/tc-007-*`             | PASS      | `integrity_check` tras `kill -9` (paso 3). |
 | RNF-12 | No escuchar en interfaces públicas por defecto                         | Crítica   | INSPECTION / TEST     | TC-011         | `verif/results/run-2026-12-01-02/tc-011-*`             | PASS      | —                 |
 | RNF-13 | Limitar acceso remoto a localhost, subredes privadas autorizadas o VPN | Crítica   | TEST                  | TC-011         | `verif/results/run-2026-12-01-02/tc-011-*`             | PASS      | —                 |
-| RNF-14 | Validar longitud y formato de todos los mensajes de red                | Alta      | TEST                  | TC-012         | `verif/results/run-2026-12-01-02/tc-012-*`             | PASS      | También Catch2 `[codec]`. |
+| RNF-14 | Validar longitud y formato de todos los mensajes de red                | Alta      | TEST                  | TC-012         | `verif/results/run-2026-12-01-02/tc-012-*`, `run-2026-12-01-03/tc-008-*`             | PASS      | TC-008 paso 5: JSON malformado, `op` desconocida e `id`/`args` con tipo incorrecto se rechazan con mensaje propio; trama > 1 MiB cierra la conexión. También Catch2 `[codec]` y `[handler][invalid]`. |
 | RNF-15 | No exponer secretos ni configuración sensible en los registros         | Alta      | INSPECTION / TEST     | TC-029         | `verif/results/<run-id>/tc-029-*`                      | Pendiente | TC-029 por crear. Hay una revisión manual previa en `docs/modelo-de-amenazas.md` §2. |
 | RNF-16 | Aplicar mínimo privilegio y documentar el modelo de amenazas básico    | Alta      | ANALYSIS / INSPECTION | TC-030         | `verif/results/<run-id>/tc-030-*`                      | Pendiente | TC-030 por crear. Insumo existente: `docs/modelo-de-amenazas.md` y TC-014 (sin root). |
 
