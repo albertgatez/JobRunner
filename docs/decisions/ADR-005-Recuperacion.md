@@ -181,3 +181,15 @@ La evidencia se almacenará en `verif/results/<run-id>/`, siguiendo el formato a
 | RNF-30    | Cierre controlado que espera a los Jobs, `PR_SET_PDEATHSIG` y terminación verificada de restos al arrancar.                    |
 | RNF-31    | Distingue explícitamente pendientes, terminados e interrumpidos sin reportar ejecución inexistente.                           |
 | RNF-34    | Esta decisión de consistencia/recuperación requiere análisis de riesgo y prueba asociada (ver Evidencia).                     |
+
+## Verificación
+
+Pruebas que verifican esta decisión y sus riesgos de recuperación (RNF-34):
+
+| Prueba | Qué verifica |
+| ------ | ------------ |
+| TC-007 (`verif/scripts/tc-007.sh`) | Tras un `kill -9`, los Jobs `RUNNING` pasan a `FAILED` por interrupción, los `QUEUED` se reencolan y los restos verificados se terminan |
+| TC-009 (`verif/scripts/tc-009.sh`) | El cierre controlado cancela los Jobs en ejecución y no deja procesos |
+| TC-020 (`verif/scripts/tc-020.sh`) | Un Job que muere por una señal queda `FAILED` sin dejar huérfanos |
+| TC-022 (`verif/scripts/tc-022.sh`) | La recuperación distingue pendientes e interrumpidos tras una caída |
+| `tests/test_recovery.cpp`, `tests/test_orphan_termination.cpp` | Catch2 `[recovery]` y `[orphan]` |

@@ -139,3 +139,17 @@ La evidencia se almacenará en `verif/results/<run-id>/`, siguiendo el formato a
 | RNF-14    | `FrameCodec::kMaxFrameSize` ya valida la longitud declarada de cada mensaje.        |
 | RNF-24    | El protocolo ya funciona con mensajes fragmentados y solicitudes secuenciales.      |
 | RNF-32    | Este ADR define explícitamente el campo de versión y el rechazo de incompatibilidades. |
+
+## Verificación
+
+Pruebas que verifican esta decisión y sus riesgos (RNF-34):
+
+| Prueba | Qué verifica |
+| ------ | ------------ |
+| TC-010 (`verif/scripts/tc-010.sh`) | El mismo protocolo funciona por socket Unix y por TCP con los mismos resultados |
+| TC-012 (`verif/scripts/tc-012.sh`) | Mensajes fragmentados, tramas mayores a 1 MiB y desconexiones a medias |
+| TC-019 (`verif/scripts/tc-019.sh`) | Una desconexión después de `submit` no afecta al Job |
+| TC-023 (`verif/scripts/tc-023.sh`) | Las solicitudes sin `version` o con otra versión se rechazan explícitamente |
+| `tests/protocol/frame_codec_test.cpp`, `tests/network/connection_test.cpp` | Catch2 `[codec]` y `[connection]`, incluidas las regresiones `[DEF-01]` y `[DEF-03]` |
+
+Riesgo adicional: el protocolo no cifra ni autentica. Se mitiga con la restricción por red de ADR-009 y queda documentado en `docs/modelo-de-amenazas.md`.

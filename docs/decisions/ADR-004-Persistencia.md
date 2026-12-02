@@ -185,3 +185,14 @@ La evidencia se almacenará en `verif/results/<run-id>/`, siguiendo el mismo for
 | RNF-28    | Las actualizaciones son atómicas o recuperables ante una interrupción.                  |
 | RNF-31    | La base persistida es la entrada que permitirá distinguir Jobs en ADR-005.              |
 | RNF-34    | Los riesgos de consistencia de esta decisión requieren prueba asociada (ver Evidencia). |
+
+## Verificación
+
+Pruebas que verifican esta decisión y sus riesgos de consistencia (RNF-34):
+
+| Prueba | Qué verifica |
+| ------ | ------------ |
+| TC-007 (`verif/scripts/tc-007.sh`) | Los metadatos y resultados persisten tras reiniciar; `PRAGMA integrity_check` tras un `kill -9` |
+| TC-022 (`verif/scripts/tc-022.sh`) | Una actualización interrumpida no deja la fila a medio escribir |
+| TC-028 (`verif/scripts/tc-028.sh`) | 500 registros sin pérdida de metadatos, también tras reiniciar |
+| `tests/test_sqlite_job_store.cpp` | Catch2 `[sqlite]`: creación, actualización atómica (`[TC-022]`) y 500 registros (`[RNF-06]`) |
