@@ -1,0 +1,34 @@
+== TC-031 run-id=run-2026-12-01-04 commit=f40d4d1
+== Paso 1: módulos y tamaño de archivos (RNF-17)
+módulo         archivos  líneas
+client                1     256
+common                2     128
+domain                9    1359
+io                    2     260
+network               7     592
+process               3     570
+protocol              2      84
+server                3     585
+
+archivos más grandes:
+   256 src/client/main.cpp
+   348 src/domain/sqlite_job_store.cpp
+   359 src/process/posix_process_launcher.cpp
+   362 src/server/main.cpp
+   394 src/domain/job_manager.cpp
+  3834 total
+archivo más grande:    394 src/domain/job_manager.cpp
+[OK]   src/ está dividido en los módulos client, common, domain, io, network, process, protocol y server
+[OK]   ningún archivo de src/ supera 500 líneas
+[OK]   las reglas de negocio, el transporte y la persistencia están en módulos distintos
+== Paso 2: interfaces públicas documentadas (RNF-18)
+cabeceras sin comentarios: ninguna
+[OK]   toda cabecera pública (.hpp) tiene comentarios de documentación
+[OK]   el protocolo y los comandos están documentados (ADR-008 y manual de usuario)
+== Paso 3: decisiones relevantes documentadas (RNF-18)
+secciones faltantes en ADR: ninguna
+[OK]   existen ADR-001 a ADR-009
+[OK]   cada ADR tiene Contexto, Alternativas consideradas, Decisión y Consecuencias
+[OK]   existe la guía técnica (arquitectura y modelo de estados)
+== Comprobaciones ejecutadas: 8 (esperadas: 8) | fallos: 0
+RESULTADO TC-031: PASS

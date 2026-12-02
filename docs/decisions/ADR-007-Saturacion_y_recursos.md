@@ -129,3 +129,14 @@ La evidencia se almacenará en `verif/results/<run-id>/`, siguiendo el formato a
 | RNF-07    | La cola sigue sin iniciar más procesos que el límite de concurrencia (sin cambios respecto a ADR-003). |
 | RNF-29    | Define explícitamente backpressure/rechazo para cola, clientes y buffers de salida. |
 | RNF-33    | Las pruebas de estrés deben confirmar liberación de recursos bajo los límites definidos aquí. |
+
+## Verificación
+
+Pruebas que verifican esta decisión y sus riesgos de saturación (RNF-34):
+
+| Prueba | Qué verifica |
+| ------ | ------------ |
+| TC-016 (`verif/scripts/tc-016.sh`) | Con la cola llena, la siguiente solicitud se rechaza sin crear el Job |
+| TC-024 (`verif/scripts/tc-024.sh`) | Bajo carga, el servidor libera descriptores, procesos y memoria |
+| TC-027 (`verif/scripts/tc-027.sh`) | Las solicitudes que exceden un límite se rechazan y se registran |
+| `tests/test_concurrency_queue.cpp` | Catch2 `[queue]`: límite de concurrencia y rechazo por cola llena (`[RF-25]`) |

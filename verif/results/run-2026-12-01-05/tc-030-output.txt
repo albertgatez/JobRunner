@@ -1,0 +1,34 @@
+== TC-030 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: el servidor corre como usuario normal y sin TCP por defecto
+usuario del servidor: santi
+[OK]   el servidor no corre como root
+[OK]   los binarios no tienen bit setuid ni setgid
+[OK]   sin --tcp-port, el servidor no escucha en ningún puerto TCP
+== Paso 2: permisos del socket y de la base
+srwxr-xr-x 1 santi santi 0 Dec  1 19:49 /tmp/jobrunner-tc030.sock
+
+/home/santi/.tmp-corr/tmp/tmp.r3aXELUw6u:
+total 56
+-rw-r--r-- 1 santi santi  4096 Dec  1 19:49 jobrunner.db
+-rw-r--r-- 1 santi santi 32768 Dec  1 19:49 jobrunner.db-shm
+-rw-r--r-- 1 santi santi 16512 Dec  1 19:49 jobrunner.db-wal
+-rw-r--r-- 1 santi santi     0 Dec  1 19:49 jobrunner.db.lock
+[OK]   otros usuarios no pueden escribir en el socket (no pueden conectarse)
+[OK]   la base no es escribible por otros usuarios
+== Paso 3: el Job corre con el mismo usuario y sin descriptores del servidor
+total 0
+lr-x------ 1 santi santi 64 Dec  1 19:49 0 -> /dev/null
+l-wx------ 1 santi santi 64 Dec  1 19:49 1 -> pipe:[138930]
+l-wx------ 1 santi santi 64 Dec  1 19:49 2 -> pipe:[138931]
+lrwx------ 1 santi santi 64 Dec  1 19:49 7 -> /dev/ptmx
+uid del Job=1000 uid del servidor=1000; sockets heredados por el Job: 0
+[OK]   el Job corre con el mismo uid que el servidor (sin escalar privilegios)
+[OK]   el Job no hereda sockets del servidor (0)
+== Paso 4: con --tcp-port y sin --tcp-bind, solo escucha en 127.0.0.1
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 0      64         127.0.0.1:19030      0.0.0.0:*   
+[OK]   el puerto TCP escucha en 127.0.0.1 y no en 0.0.0.0
+== Paso 5: el modelo de amenazas está documentado
+[OK]   docs/modelo-de-amenazas.md documenta qué se protege y qué queda fuera de alcance
+== Comprobaciones ejecutadas: 9 (esperadas: 9) | fallos: 0
+RESULTADO TC-030: PASS

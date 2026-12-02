@@ -1,0 +1,17 @@
+2026-12-01T19:48:29 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.6EMlvJDiod/jobrunner.db
+2026-12-01T19:48:29 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:48:29 [INFO] JobRunner escuchando en /tmp/jobrunner-tc008.sock
+2026-12-01T19:48:29 [INFO] job=1 job recibido: sleep
+2026-12-01T19:48:29 [INFO] job=1 job en ejecucion (pid 168418)
+2026-12-01T19:48:29 [INFO] job=2 job recibido: echo
+2026-12-01T19:48:29 [INFO] job=2 job encolado, en espera de cupo
+2026-12-01T19:48:29 [INFO] job=3 job recibido: echo
+2026-12-01T19:48:29 [INFO] job=3 job encolado, en espera de cupo
+2026-12-01T19:48:30 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T19:48:30 [ERROR] job=2 no se pudo crear el proceso: fork: Resource temporarily unavailable
+2026-12-01T19:48:30 [ERROR] job=3 no se pudo crear el proceso: fork: Resource temporarily unavailable
+2026-12-01T19:48:31 [INFO] job=4 job recibido: echo
+2026-12-01T19:48:31 [INFO] job=4 job en ejecucion (pid 168476)
+2026-12-01T19:48:31 [INFO] job=4 job finalizado (codigo 0)
+2026-12-01T19:48:31 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:48:31 [INFO] JobRunner detenido

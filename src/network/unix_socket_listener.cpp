@@ -29,7 +29,9 @@ UnixSocketListener::UnixSocketListener(Reactor& reactor, std::string socket_path
     : reactor_(reactor), socket_path_(std::move(socket_path)), on_accept_(std::move(on_accept)) {
     ::unlink(socket_path_.c_str());
 
-    listen_fd_ = ::socket(AF_UNIX, SOCK_STREAM, 0);
+    // SOCK_CLOEXEC: sin el, los Jobs heredan el socket de escucha al hacer
+    // execvp() y pueden mantenerlo vivo tras el cierre del servidor (INC-03).
+    listen_fd_ = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (listen_fd_ < 0) throw std::runtime_error(std::string("socket: ") + std::strerror(errno));
 
     sockaddr_un addr{};
@@ -59,7 +61,9 @@ UnixSocketListener::~UnixSocketListener() {
 // Acepta clientes pendientes y notifica callback.
 void UnixSocketListener::on_connection_ready() {
     while (true) {
-        int client_fd = ::accept4(listen_fd_, nullptr, nullptr, SOCK_NONBLOCK);
+        // SOCK_CLOEXEC: un Job lanzado mientras esta conexion sigue abierta
+        // no debe poder leer ni escribir en ella (INC-03, RNF-16).
+        int client_fd = ::accept4(listen_fd_, nullptr, nullptr, SOCK_NONBLOCK | SOCK_CLOEXEC);
         if (client_fd < 0) {
             if (errno == EAGAIN || errno == EWOULDBLOCK) break;
             if (errno == EINTR) continue;

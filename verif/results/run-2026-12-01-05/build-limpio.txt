@@ -1,0 +1,56 @@
+-- The C compiler identification is GNU 15.2.0
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE
+-- Configuring done (6.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/santi/.tmp-corr/buildlimpio
+[  2%] Building CXX object CMakeFiles/jobrunner_core.dir/src/common/logger.cpp.o
+[  8%] Building CXX object CMakeFiles/jobrunner-cli.dir/src/client/main.cpp.o
+[  8%] Building CXX object CMakeFiles/jobrunner_core.dir/src/domain/in_memory_job_store.cpp.o
+[ 11%] Building CXX object CMakeFiles/jobrunner_core.dir/src/domain/job.cpp.o
+[ 14%] Building CXX object CMakeFiles/jobrunner_core.dir/src/domain/sqlite_job_store.cpp.o
+[ 17%] Building CXX object CMakeFiles/jobrunner_core.dir/src/domain/job_manager.cpp.o
+[ 20%] Building CXX object CMakeFiles/jobrunner_core.dir/src/io/reactor.cpp.o
+[ 23%] Building CXX object CMakeFiles/jobrunner_core.dir/src/network/connection.cpp.o
+[ 26%] Building CXX object CMakeFiles/jobrunner_core.dir/src/network/tcp_listener.cpp.o
+[ 29%] Building CXX object CMakeFiles/jobrunner-cli.dir/src/protocol/frame_codec.cpp.o
+[ 32%] Building CXX object CMakeFiles/jobrunner_core.dir/src/network/unix_socket_listener.cpp.o
+[ 35%] Linking CXX executable jobrunner-cli
+[ 38%] Building CXX object CMakeFiles/jobrunner_core.dir/src/process/posix_process_launcher.cpp.o
+[ 38%] Built target jobrunner-cli
+[ 41%] Building CXX object CMakeFiles/jobrunner_core.dir/src/protocol/frame_codec.cpp.o
+[ 44%] Building CXX object CMakeFiles/jobrunner_core.dir/src/server/request_handler.cpp.o
+[ 47%] Linking CXX static library libjobrunner_core.a
+[ 47%] Built target jobrunner_core
+[ 50%] Building CXX object CMakeFiles/jobrunner-server.dir/src/server/main.cpp.o
+[ 55%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/test_job_manager.cpp.o
+[ 55%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/test_job_state.cpp.o
+[ 58%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/test_concurrency_queue.cpp.o
+[ 61%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/test_launch_failure.cpp.o
+[ 64%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/test_sqlite_job_store.cpp.o
+[ 67%] Linking CXX executable jobrunner-server
+[ 70%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/test_recovery.cpp.o
+[ 70%] Built target jobrunner-server
+[ 73%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/test_orphan_termination.cpp.o
+[ 76%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/domain/in_memory_job_store_test.cpp.o
+[ 79%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/protocol/frame_codec_test.cpp.o
+[ 82%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/server/request_handler_test.cpp.o
+[ 85%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/network/connection_test.cpp.o
+[ 88%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/network/cidr_allowlist_test.cpp.o
+[ 91%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/network/tcp_listener_test.cpp.o
+[ 94%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/network/unix_socket_listener_test.cpp.o
+[ 97%] Building CXX object CMakeFiles/jobrunner_tests.dir/tests/process/posix_process_launcher_test.cpp.o
+[100%] Linking CXX executable jobrunner_tests
+[100%] Built target jobrunner_tests

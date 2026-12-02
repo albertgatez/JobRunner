@@ -1,0 +1,33 @@
+== TC-019 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: submit completo por TCP, luego desconexión inmediata
+respuesta del submit: {"job_id":1,"ok":true,"version":1,"was_duplicate":false}
+[OK]   el submit se aceptó antes de desconectar
+[OK]   el servidor sigue vivo tras la desconexión abrupta del cliente
+== Paso 2: el Job sigue su ciclo de vida completo aunque su cliente ya no esté
+estado final: SUCCEEDED
+[OK]   el Job llega a SUCCEEDED (RUNNING -> SUCCEEDED sin el cliente conectado)
+== Paso 3: un cliente nuevo (otra conexión) consulta el resultado sin problema
+status por un cliente nuevo: {
+  "job": {
+    "args": [
+      "3"
+    ],
+    "command": "sleep",
+    "exit_code": 0,
+    "finished_at": "2026-12-02T01:48:28.023Z",
+    "id": 1,
+    "received_at": "2026-12-02T01:48:25.019Z",
+    "started_at": "2026-12-02T01:48:25.020Z",
+    "state": "SUCCEEDED",
+    "stderr": "",
+    "stdout": ""
+  },
+  "ok": true,
+  "version": 1
+}
+[OK]   el cliente nuevo obtiene el estado final sin problema
+== Paso 4: la bitácora registra el cierre sin error ni caída
+[OK]   no hay ninguna traza de error o excepción tras la desconexión
+[OK]   el servidor sigue vivo al final de la prueba
+== Comprobaciones ejecutadas: 6 (esperadas: 6) | fallos: 0
+RESULTADO TC-019: PASS

@@ -1,0 +1,15 @@
+== TC-022 run-id=run-2026-12-01-05 commit=f40d4d1
+== Parte A: atomicidad del mutador (unitario)
+Randomness seeded to: 2423675066
+===============================================================================
+All tests passed (4 assertions in 1 test case)
+
+[OK]   pruebas unitarias [sqlite][TC-022] en verde (la fila no queda a medio escribir)
+== Parte B: recuperación tras kill -9 (tc-007.sh)
+tc-007.sh terminó con código 0 (ver verif/results/run-2026-12-01-05/tc-022-tc-007-output.txt)
+[OK]   la base no quedó dañada por la caída abrupta (integrity_check)
+[OK]   los Jobs QUEUED al momento de la caída se reencolan al reiniciar
+[OK]   los Jobs que estaban RUNNING se marcan interrumpidos, nunca como RUNNING fantasma
+[OK]   tras la recuperación, solo el Job reencolado aparece RUNNING
+== Comprobaciones ejecutadas: 5 (esperadas: 5) | fallos: 0
+RESULTADO TC-022: PASS

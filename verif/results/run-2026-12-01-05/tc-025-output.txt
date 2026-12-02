@@ -1,0 +1,19 @@
+== TC-025 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: tres Jobs ocupan los tres cupos (uno consume CPU sin parar)
+ids: cpu=1 sleep20=2 sleep21=3
+ 170532  170532  170524 sh -c while :; do :; done
+ 170538  170538  170524 sleep 20
+ 170544  170544  170524 sleep 21
+[OK]   los 3 Jobs están RUNNING
+[OK]   hay 3 procesos hijos distintos del servidor (3)
+[OK]   cada Job es líder de su propio grupo de procesos (pgid = pid)
+== Paso 2: con los cupos llenos, el servidor sigue respondiendo de inmediato
+tiempos con 3 Jobs corriendo: submit=7 ms, status=8 ms, list=8 ms, health=7 ms
+[OK]   un submit nuevo se acepta y queda QUEUED
+[OK]   submit, status, list y health responden en menos de 1000 ms
+== Paso 3: cancelar el Job de CPU libera el cupo y el servidor sigue atendiendo
+[OK]   el Job de CPU queda CANCELED
+[OK]   el Job en cola pasa a RUNNING al liberarse el cupo
+[OK]   el servidor sigue vivo
+== Comprobaciones ejecutadas: 8 (esperadas: 8) | fallos: 0
+RESULTADO TC-025: PASS

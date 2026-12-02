@@ -1,0 +1,6 @@
+inicial rss_kb=6356 fds=11 hijos=0
+tras-lote-1 rss_kb=7276 fds=11 hijos=0
+tras-lote-2 rss_kb=7904 fds=11 hijos=0
+inicial rss_kb=6408 fds=11 hijos=0
+tras-lote-1 rss_kb=7328 fds=11 hijos=0
+tras-lote-2 rss_kb=7960 fds=11 hijos=0

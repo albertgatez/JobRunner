@@ -1,0 +1,22 @@
+== TC-024 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: medición inicial
+inicial rss_kb=6400 fds=11 hijos=0
+== Paso 2: lote 1 (100 Jobs + 200 conexiones abruptas)
+tras-lote-1 rss_kb=7408 fds=11 hijos=0
+[OK]   tras el lote 1, el servidor tiene los mismos descriptores que al inicio (11 -> 11)
+[OK]   tras el lote 1, no quedan procesos hijos (0)
+== Paso 3: lote 2 idéntico (régimen estable)
+tras-lote-2 rss_kb=8036 fds=11 hijos=0
+memoria: inicial=6400 KiB, lote 1=7408 KiB, lote 2=8036 KiB (crecimiento entre lotes: 628 KiB)
+[OK]   tras el lote 2, los descriptores vuelven al valor inicial (11 -> 11)
+[OK]   tras el lote 2, no quedan procesos hijos (0)
+[OK]   la memoria no crece más de 3072 KiB entre lotes idénticos (628 KiB)
+[OK]   no hay procesos zombie hijos del servidor
+[OK]   los 200 Jobs terminaron SUCCEEDED
+[OK]   el servidor sigue vivo y atiende tras las conexiones abruptas
+== Paso 4: cierre controlado
+[OK]   el servidor cierra con código 0 (0)
+[OK]   el socket se eliminó al cerrar
+[OK]   no queda ningún proceso de los Jobs
+== Comprobaciones ejecutadas: 11 (esperadas: 11) | fallos: 0
+RESULTADO TC-024: PASS

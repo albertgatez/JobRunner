@@ -134,3 +134,14 @@ La evidencia se almacenará en `verif/results/<run-id>/`, siguiendo el formato a
 | RNF-13    | El acceso remoto queda limitado a localhost, subredes privadas autorizadas o VPN.  |
 | RNF-14    | La validación de origen se suma a la validación de longitud/formato ya exigida para los mensajes de red. |
 | RNF-26    | La demostración remota se documenta como exclusiva de red privada o VPN, nunca exposición pública. |
+
+## Verificación
+
+Pruebas que verifican esta decisión y sus riesgos de seguridad (RNF-34):
+
+| Prueba | Qué verifica |
+| ------ | ------------ |
+| TC-011 (`verif/scripts/tc-011.sh`) | Un cliente fuera de la allowlist se rechaza y se registra; no se escucha en una interfaz pública por defecto |
+| TC-029 (`verif/scripts/tc-029.sh`) | La bitácora no expone secretos ni contenido de los Jobs |
+| TC-030 (`verif/scripts/tc-030.sh`) | Mínimo privilegio: sin root, sin TCP por defecto y sin descriptores del servidor heredados por los Jobs |
+| `tests/network/cidr_allowlist_test.cpp`, `tests/network/tcp_listener_test.cpp`, `tests/network/unix_socket_listener_test.cpp` | Catch2: allowlist, rechazo antes de leer datos y `FD_CLOEXEC` en los sockets (`[INC-03]`) |

@@ -228,7 +228,11 @@ int run_server(const ServerOptions& opts) {
             // Callback de request: delega en RequestHandler
             [&handler, origin](const std::string& req) { return handler.handle(req, origin); },
             // Callback de cierre: auto-limpieza del mapa
-            [&connections, client_fd] { connections.erase(client_fd); });
+            [&connections, client_fd] { connections.erase(client_fd); },
+            // Callback de rechazo: registra el motivo y el origen (RF-23, DEF-03)
+            [&logger, origin](const std::string& reason) {
+                logger.info("solicitud rechazada: " + reason + " (cliente: " + origin + ")");
+            });
         connections[client_fd] = conn;  // Mantener viva la Connection
         conn->start();                  // Registrar fd en epoll
     };

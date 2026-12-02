@@ -1,0 +1,19 @@
+2026-12-01T19:11:12 [INFO] base de datos: /home/santi/.tmp-entrega/tmp/tmp.cM1oqbQJuu/jobrunner.db
+2026-12-01T19:11:12 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:11:12 [INFO] acceso remoto TCP habilitado en 127.0.0.1:19029 (1 red(es) permitida(s))
+2026-12-01T19:11:12 [INFO] JobRunner escuchando en /tmp/jobrunner-tc029.sock
+2026-12-01T19:11:12 [INFO] job=1 job recibido: echo
+2026-12-01T19:11:12 [INFO] job=1 job en ejecucion (pid 128489)
+2026-12-01T19:11:12 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T19:11:12 [INFO] job=2 job recibido: sh
+2026-12-01T19:11:12 [INFO] job=2 job en ejecucion (pid 128495)
+2026-12-01T19:11:12 [INFO] job=2 job finalizado (codigo 1)
+2026-12-01T19:11:12 [INFO] job=3 job recibido: sh
+2026-12-01T19:11:12 [INFO] job=3 job en ejecucion (pid 128501)
+2026-12-01T19:11:12 [INFO] job=3 job finalizado (codigo 0)
+2026-12-01T19:11:12 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:128503)
+2026-12-01T19:11:12 [INFO] job=4 job recibido: echo
+2026-12-01T19:11:12 [INFO] job=4 job en ejecucion (pid 128506)
+2026-12-01T19:11:12 [INFO] job=4 job finalizado (codigo 0)
+2026-12-01T19:11:13 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:11:13 [INFO] JobRunner detenido

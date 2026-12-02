@@ -3,6 +3,11 @@
 
 #include <catch2/catch_test_macros.hpp>
 #include <csignal>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <sstream>
+#include <unistd.h>
 
 #include "../src/common/logger.hpp"
 #include "../src/domain/in_memory_job_store.hpp"
@@ -257,4 +262,59 @@ TEST_CASE("Cancelar un id desconocido devuelve false", "[cancel][TC-005]") {
     Fixture f;
     CHECK_FALSE(f.manager.cancel(999));
     CHECK(f.launcher.signals.empty());
+}
+
+// --- DEF-04: la cancelación queda en la bitácora (RF-14, RNF-22) --------------
+
+namespace {
+// Bitácora en un archivo temporal propio, para poder leer lo que se registró.
+struct LoggedFixture {
+    std::string path = [] {
+        char tmpl[] = "/tmp/jobrunner-def04-XXXXXX";
+        int fd = ::mkstemp(tmpl);
+        REQUIRE(fd >= 0);
+        ::close(fd);
+        return std::string(tmpl);
+    }();
+    Logger logger{path};
+    InMemoryJobStore store;
+    FakeProcessLauncher launcher;
+    JobManager manager{store, launcher, logger};
+    ~LoggedFixture() { std::remove(path.c_str()); }
+
+    std::string log() const {
+        std::ifstream in(path);
+        std::stringstream ss;
+        ss << in.rdbuf();
+        return ss.str();
+    }
+};
+}  // namespace
+
+TEST_CASE("Cancelar un job en ejecucion o en cola queda en la bitacora con su id",
+          "[cancel][DEF-04][RF-14]") {
+    LoggedFixture f;
+    // Con el limite por defecto (3), el cuarto job queda en cola.
+    auto r1 = f.manager.submit("sleep", {"1"}, kClient).job_id;
+    f.manager.submit("sleep", {"2"}, kClient);
+    f.manager.submit("sleep", {"3"}, kClient);
+    auto q = f.manager.submit("sleep", {"4"}, kClient).job_id;
+    REQUIRE(f.manager.status(q)->state == JobState::Queued);
+
+    REQUIRE(f.manager.cancel(r1));
+    REQUIRE(f.manager.cancel(q));
+
+    const std::string log = f.log();
+    CHECK(log.find("job=" + std::to_string(r1) + " job cancelado por solicitud (SIGTERM al pid") !=
+          std::string::npos);
+    CHECK(log.find("job=" + std::to_string(q) + " job cancelado por solicitud (estaba en cola)") !=
+          std::string::npos);
+}
+
+TEST_CASE("Cancelar un job ya terminado no agrega una linea de cancelacion", "[cancel][DEF-04]") {
+    LoggedFixture f;
+    auto id = f.manager.submit("true", {}, kClient).job_id;
+    f.launcher.exit_child(0, 0);
+    REQUIRE(f.manager.cancel(id));
+    CHECK(f.log().find("cancelado por solicitud") == std::string::npos);
 }

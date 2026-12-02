@@ -1,0 +1,125 @@
+== TC-010 run-id=run-2026-12-01-05 commit=f40d4d1
+== Caso A: submit/status/list/cancel por TCP
+submit: {
+  "job_id": 1,
+  "ok": true,
+  "version": 1,
+  "was_duplicate": false
+}
+[OK]   submit por TCP devuelve job_id
+[OK]   status por TCP ve el job
+list: {
+  "jobs": [
+    {
+      "args": [
+        "5"
+      ],
+      "command": "sleep",
+      "id": 1,
+      "received_at": "2026-12-02T01:47:53.687Z",
+      "started_at": "2026-12-02T01:47:53.688Z",
+      "state": "RUNNING",
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "ok": true,
+  "version": 1
+}
+[OK]   list por TCP incluye el job (respuesta directa)
+cancel: {
+  "ok": true,
+  "version": 1
+}
+[OK]   cancel por TCP responde ok
+== Caso B: cliente Unix y cliente TCP simultáneos
+list por Unix: {
+  "jobs": [
+    {
+      "args": [
+        "5"
+      ],
+      "command": "sleep",
+      "finished_at": "2026-12-02T01:47:53.769Z",
+      "id": 1,
+      "received_at": "2026-12-02T01:47:53.687Z",
+      "started_at": "2026-12-02T01:47:53.688Z",
+      "state": "CANCELED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "5"
+      ],
+      "command": "sleep",
+      "id": 2,
+      "received_at": "2026-12-02T01:47:53.797Z",
+      "started_at": "2026-12-02T01:47:53.797Z",
+      "state": "RUNNING",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "5"
+      ],
+      "command": "sleep",
+      "id": 3,
+      "received_at": "2026-12-02T01:47:53.819Z",
+      "started_at": "2026-12-02T01:47:53.820Z",
+      "state": "RUNNING",
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "ok": true,
+  "version": 1
+}
+list por TCP:  {
+  "jobs": [
+    {
+      "args": [
+        "5"
+      ],
+      "command": "sleep",
+      "finished_at": "2026-12-02T01:47:53.769Z",
+      "id": 1,
+      "received_at": "2026-12-02T01:47:53.687Z",
+      "started_at": "2026-12-02T01:47:53.688Z",
+      "state": "CANCELED",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "5"
+      ],
+      "command": "sleep",
+      "id": 2,
+      "received_at": "2026-12-02T01:47:53.797Z",
+      "started_at": "2026-12-02T01:47:53.797Z",
+      "state": "RUNNING",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "args": [
+        "5"
+      ],
+      "command": "sleep",
+      "id": 3,
+      "received_at": "2026-12-02T01:47:53.819Z",
+      "started_at": "2026-12-02T01:47:53.820Z",
+      "state": "RUNNING",
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "ok": true,
+  "version": 1
+}
+[OK]   ambos transportes ven el job creado por Unix
+[OK]   ambos transportes ven el job creado por TCP
+== Comprobaciones ejecutadas: 6 (esperadas: 6) | fallos: 0
+RESULTADO TC-010: PASS

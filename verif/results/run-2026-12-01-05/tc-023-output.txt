@@ -1,0 +1,14 @@
+== TC-023 run-id=run-2026-12-01-05 commit=f40d4d1
+== Caso 1: solicitud sin "version"
+{"error":"version de protocolo no soportada (se espera 1)","ok":false,"version":1}
+[OK]   sin version: se rechaza explícitamente, sin procesar health
+== Caso 2: solicitud con version incorrecta (99)
+{"error":"version de protocolo no soportada (se espera 1)","ok":false,"version":1}
+[OK]   version incorrecta: se rechaza explícitamente, sin procesar health
+== Caso 3 (control): solicitud con version correcta (1)
+{"ok":true,"queued":0,"recent_failures":0,"running":0,"status":"running","version":1}
+[OK]   version correcta: se procesa con normalidad (health real)
+== Bitácora: cada rechazo queda registrado
+[OK]   se registró el rechazo del caso 1 (sin version)
+== Comprobaciones ejecutadas: 4 (esperadas: 4) | fallos: 0
+RESULTADO TC-023: PASS

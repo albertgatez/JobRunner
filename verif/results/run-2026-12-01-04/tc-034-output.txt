@@ -1,0 +1,17 @@
+== TC-034 run-id=run-2026-12-01-04 commit=f40d4d1
+ADR       riesgos  pruebas citadas
+ADR-003   11       TC-009 tests/test_concurrency_queue.cpp 
+ADR-004   6        (ninguna)
+ADR-005   10       (ninguna)
+ADR-006   7        TC-009 
+ADR-007   5        (ninguna)
+ADR-008   2        (ninguna)
+ADR-009   7        (ninguna)
+ADR sin análisis de riesgo: ninguno
+ADR sin prueba asociada: ADR-004 ADR-005 ADR-007 ADR-008 ADR-009
+[OK]   los 7 ADR de seguridad, consistencia o recuperación existen
+[OK]   cada uno documenta riesgos
+[FAIL] cada uno cita al menos una prueba (TC-0XX, tests/… o verif/scripts/…)
+[OK]   los incidentes cerrados incluyen prueba de regresión
+== Comprobaciones ejecutadas: 4 (esperadas: 4) | fallos: 1
+RESULTADO TC-034: FAIL

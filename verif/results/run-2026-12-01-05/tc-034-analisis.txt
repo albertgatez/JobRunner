@@ -1,0 +1,8 @@
+ADR       riesgos  pruebas citadas
+ADR-003   11       TC-009 tests/test_concurrency_queue.cpp 
+ADR-004   7        TC-007 TC-022 TC-028 tests/test_sqlite_job_store.cpp verif/scripts/tc-007.sh verif/scripts/tc-022.sh verif/scripts/tc-028.sh 
+ADR-005   11       TC-007 TC-009 TC-020 TC-022 tests/test_orphan_termination.cpp tests/test_recovery.cpp verif/scripts/tc-007.sh verif/scripts/tc-009.sh verif/scripts/tc-020.sh verif/scripts/tc-022.sh 
+ADR-006   7        TC-009 
+ADR-007   6        TC-016 TC-024 TC-027 tests/test_concurrency_queue.cpp verif/scripts/tc-016.sh verif/scripts/tc-024.sh verif/scripts/tc-027.sh 
+ADR-008   4        TC-010 TC-012 TC-019 TC-023 tests/network/connection_test.cpp tests/protocol/frame_codec_test.cpp verif/scripts/tc-010.sh verif/scripts/tc-012.sh verif/scripts/tc-019.sh verif/scripts/tc-023.sh 
+ADR-009   8        TC-011 TC-029 TC-030 tests/network/cidr_allowlist_test.cpp tests/network/tcp_listener_test.cpp tests/network/unix_socket_listener_test.cpp verif/scripts/tc-011.sh verif/scripts/tc-029.sh verif/scripts/tc-030.sh 

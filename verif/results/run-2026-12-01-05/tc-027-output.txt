@@ -1,0 +1,50 @@
+== TC-027 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: límite de la cola (1 en ejecución + 10 en cola)
+solicitud 12: {
+  "error": "cola llena (10 jobs en espera), intenta mas tarde",
+  "ok": false,
+  "version": 1
+}
+[OK]   la solicitud 12 se rechaza por cola llena
+[OK]   el rechazo por cola llena queda en la bitácora
+== Paso 2: límite de tamaño de trama (1 MiB)
+el servidor cerró la conexión: True
+[OK]   la trama de más de 1 MiB se rechaza cerrando la conexión
+[OK]   el servidor sigue vivo tras la trama gigante
+[OK]   el rechazo por tamaño de trama queda en la bitácora
+== Paso 3: conexión TCP desde una red no permitida
+cliente TCP (rc=1): error: el servicio no respondio (¿esta corriendo?)
+[OK]   la conexión TCP desde 127.0.0.1 no obtiene respuesta válida
+[OK]   el rechazo por red no permitida queda en la bitácora con el origen
+--- bitácora ---
+2026-12-01T19:48:58 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.GXPuBJQg2e/jobrunner.db
+2026-12-01T19:48:58 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:48:58 [INFO] acceso remoto TCP habilitado en 127.0.0.1:19027 (1 red(es) permitida(s))
+2026-12-01T19:48:58 [INFO] JobRunner escuchando en /tmp/jobrunner-tc027.sock
+2026-12-01T19:48:58 [INFO] job=1 job recibido: sleep
+2026-12-01T19:48:58 [INFO] job=1 job en ejecucion (pid 170713)
+2026-12-01T19:48:58 [INFO] job=2 job recibido: sleep
+2026-12-01T19:48:58 [INFO] job=2 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=3 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=3 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=4 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=4 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=5 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=5 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=6 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=6 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=7 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=7 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=8 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=8 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=9 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=9 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=10 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=10 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] job=11 job recibido: sleep
+2026-12-01T19:48:59 [INFO] job=11 job encolado, en espera de cupo
+2026-12-01T19:48:59 [INFO] solicitud rechazada: cola llena
+2026-12-01T19:48:59 [INFO] solicitud rechazada: frame excede el tamano maximo permitido (cliente: pid:170759)
+2026-12-01T19:48:59 [INFO] conexion TCP rechazada (fuera de la allowlist): tcp:127.0.0.1:43464
+== Comprobaciones ejecutadas: 7 (esperadas: 7) | fallos: 0
+RESULTADO TC-027: PASS

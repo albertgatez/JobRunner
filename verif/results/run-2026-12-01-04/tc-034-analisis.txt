@@ -1,0 +1,8 @@
+ADR       riesgos  pruebas citadas
+ADR-003   11       TC-009 tests/test_concurrency_queue.cpp 
+ADR-004   6        (ninguna)
+ADR-005   10       (ninguna)
+ADR-006   7        TC-009 
+ADR-007   5        (ninguna)
+ADR-008   2        (ninguna)
+ADR-009   7        (ninguna)

@@ -1,0 +1,21 @@
+2026-12-01T19:48:57 [INFO] base de datos: /home/santi/.tmp-corr/tmp/tmp.iDO4pyjfh7/jobrunner.db
+2026-12-01T19:48:57 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T19:48:57 [INFO] JobRunner escuchando en /tmp/jobrunner-tc026.sock
+2026-12-01T19:48:57 [INFO] job=1 job recibido: echo
+2026-12-01T19:48:57 [INFO] job=1 job en ejecucion (pid 170621)
+2026-12-01T19:48:57 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T19:48:57 [INFO] job=2 job recibido: sh
+2026-12-01T19:48:57 [INFO] job=2 job en ejecucion (pid 170627)
+2026-12-01T19:48:57 [INFO] job=2 job finalizado (codigo 3)
+2026-12-01T19:48:57 [INFO] job=3 job recibido: sleep
+2026-12-01T19:48:57 [INFO] job=3 job en ejecucion (pid 170633)
+2026-12-01T19:48:58 [INFO] job=3 job cancelado por solicitud (SIGTERM al pid 170633)
+2026-12-01T19:48:58 [INFO] job=3 job finalizado (codigo -1)
+2026-12-01T19:48:58 [INFO] job=4 job recibido: sleep
+2026-12-01T19:48:58 [INFO] job=4 job en ejecucion (pid 170656)
+2026-12-01T19:48:58 [INFO] job=4 solicitud duplicada detectada, reutilizando job
+2026-12-01T19:48:58 [INFO] solicitud rechazada: version de protocolo no soportada (cliente: pid:170661)
+2026-12-01T19:48:58 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T19:48:58 [INFO] job=4 cancelado por cierre del servicio (SIGTERM al pid 170656)
+2026-12-01T19:48:58 [INFO] job=4 job finalizado (codigo -1)
+2026-12-01T19:48:58 [INFO] JobRunner detenido

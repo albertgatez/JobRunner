@@ -1,0 +1,17 @@
+módulo         archivos  líneas
+client                1     256
+common                2     128
+domain                9    1359
+io                    2     260
+network               7     592
+process               3     570
+protocol              2      84
+server                3     585
+
+archivos más grandes:
+   256 src/client/main.cpp
+   348 src/domain/sqlite_job_store.cpp
+   359 src/process/posix_process_launcher.cpp
+   362 src/server/main.cpp
+   394 src/domain/job_manager.cpp
+  3834 total

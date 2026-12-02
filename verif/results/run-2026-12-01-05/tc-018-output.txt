@@ -1,0 +1,35 @@
+== TC-018 run-id=run-2026-12-01-05 commit=f40d4d1
+== Paso 1: pruebas unitarias [TC-018]
+Randomness seeded to: 279010465
+===============================================================================
+All tests passed (10 assertions in 3 test cases)
+
+[OK]   pruebas unitarias [submit][TC-018] en verde
+== Paso 2: reenvío inmediato del mismo comando por la misma conexión
+primera solicitud: {"job_id":1,"ok":true,"version":1,"was_duplicate":false}
+reenvio inmediato: {"job_id":1,"ok":true,"version":1,"was_duplicate":true}
+[OK]   la primera solicitud se acepta y no es duplicada
+[OK]   el reenvío recibe el mismo job_id, marcado was_duplicate:true
+== Paso 3: list no muestra un segundo Job generado por el reenvío
+list: {
+  "jobs": [
+    {
+      "args": [
+        "10"
+      ],
+      "command": "sleep",
+      "id": 1,
+      "received_at": "2026-12-02T01:48:24.750Z",
+      "started_at": "2026-12-02T01:48:24.750Z",
+      "state": "RUNNING",
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "ok": true,
+  "version": 1
+}
+[OK]   list muestra un único job
+[OK]   la bitácora registra la deduplicación
+== Comprobaciones ejecutadas: 5 (esperadas: 5) | fallos: 0
+RESULTADO TC-018: PASS
