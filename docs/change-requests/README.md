@@ -24,4 +24,6 @@
 
 ## Estado
 
-_(sin CRs todavía — línea base en construcción, Hito 0)_
+| CR | Tema | Origen | Decisión | Aprobado por |
+| --- | --- | --- | --- | --- |
+| [CR-01](01-nomenclatura-juan.md) | Renombrar los comandos del CLI a la "nomenclatura Juan" | Issue #35 | RECHAZADO para la versión final (propuesta); alternativa: alias en el CLI en una versión posterior | Pendiente |
