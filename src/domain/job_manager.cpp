@@ -238,6 +238,9 @@ bool JobManager::cancel(JobId id) {
             j.transition_to(JobState::Canceled);
             j.finished_at = Clock::now();
         });
+        // La cancelacion es un evento operativo: debe quedar en la bitacora
+        // con el id del Job (RF-14, RNF-22, DEF-04).
+        logger_.info("job cancelado por solicitud (estaba en cola)", id);
         return true;
     }
 
@@ -262,6 +265,10 @@ bool JobManager::cancel(JobId id) {
         j.transition_to(JobState::Canceled);
         j.finished_at = Clock::now();
     });
+    logger_.info(job->pid ? "job cancelado por solicitud (SIGTERM al pid " +
+                                std::to_string(*job->pid) + ")"
+                          : std::string("job cancelado por solicitud"),
+                 id);
     return true;
 }
 

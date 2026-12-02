@@ -35,7 +35,8 @@ TcpListener::TcpListener(Reactor& reactor, std::string bind_address, std::uint16
       on_accept_(std::move(on_accept)),
       allowlist_(std::move(allowlist)),
       on_rejected_(std::move(on_rejected)) {
-    listen_fd_ = ::socket(AF_INET, SOCK_STREAM, 0);
+    // SOCK_CLOEXEC: los Jobs no deben heredar el socket de escucha (INC-03).
+    listen_fd_ = ::socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (listen_fd_ < 0) throw std::runtime_error(std::string("socket: ") + std::strerror(errno));
 
     // Permite reiniciar el servidor sin esperar TIME_WAIT del puerto anterior.

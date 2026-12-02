@@ -13,12 +13,14 @@ namespace jobrunner {
 // fd: socket del cliente.
 // on_request: callback para procesar payloads.
 // on_closed: callback al cerrar conexion.
+// on_rejected: callback al cerrar por una solicitud invalida, con el motivo.
 Connection::Connection(Reactor& reactor, int fd, RequestHandlerFn on_request,
-                        ClosedCallback on_closed)
+                        ClosedCallback on_closed, RejectedCallback on_rejected)
     : reactor_(reactor),
       fd_(fd),
       on_request_(std::move(on_request)),
-      on_closed_(std::move(on_closed)) {}
+      on_closed_(std::move(on_closed)),
+      on_rejected_(std::move(on_rejected)) {}
 
 // Cierra el socket si sigue abierto.
 Connection::~Connection() {
@@ -53,7 +55,10 @@ void Connection::on_readable() {
             std::string response_json = on_request_(*payload);
             queue_write(FrameCodec::encode_frame(response_json));
         }
-    } catch (const std::exception&) {
+    } catch (const std::exception& e) {
+        // Se avisa antes de cerrar para que el rechazo quede registrado
+        // (RF-23, DEF-03): p. ej. una trama mayor a kMaxFrameSize.
+        if (on_rejected_) on_rejected_(e.what());
         close_connection();
     }
 }
