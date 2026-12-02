@@ -91,6 +91,7 @@ if(JOBRUNNER_BUILD_TESTS)
     tests/network/connection_test.cpp
     tests/network/cidr_allowlist_test.cpp
     tests/network/tcp_listener_test.cpp
+    tests/network/unix_socket_listener_test.cpp
     tests/process/posix_process_launcher_test.cpp)
   # "domain/...", "fakes/..." y "support/..." se incluyen desde src/ y tests/
   target_include_directories(jobrunner_tests PRIVATE src tests)

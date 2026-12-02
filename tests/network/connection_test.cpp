@@ -165,6 +165,56 @@ TEST_CASE("un frame que declara mas de kMaxFrameSize cierra la conexion (RNF-14)
     REQUIRE(::read(sp.client, &c, 1) == 0);  // EOF: el servidor cerro su extremo
 }
 
+TEST_CASE("un frame mayor a kMaxFrameSize avisa el motivo del rechazo antes de cerrar "
+          "(DEF-03, RF-23)",
+          "[connection][DEF-03]") {
+    Watchdog wd;
+    Reactor reactor;
+    SocketPair sp;
+
+    std::string reason;
+    bool closed = false;
+    auto conn = std::make_shared<Connection>(
+        reactor, sp.server, [](const std::string&) { return std::string(); },
+        [&] {
+            closed = true;
+            reactor.stop();
+        },
+        [&](const std::string& why) {
+            REQUIRE_FALSE(closed);  // se avisa antes de cerrar
+            reason = why;
+        });
+    conn->start();
+
+    write_all(sp.client, std::string("\x00\x10\x00\x01", 4));  // kMaxFrameSize + 1
+    reactor.run();
+
+    REQUIRE(closed);
+    REQUIRE(reason.find("tamano maximo") != std::string::npos);
+}
+
+TEST_CASE("una solicitud valida no dispara el callback de rechazo (DEF-03)",
+          "[connection][DEF-03]") {
+    Watchdog wd;
+    Reactor reactor;
+    SocketPair sp;
+
+    bool rejected = false;
+    auto conn = std::make_shared<Connection>(
+        reactor, sp.server,
+        [&](const std::string&) {
+            reactor.stop();
+            return std::string("ok");
+        },
+        nullptr, [&](const std::string&) { rejected = true; });
+    conn->start();
+
+    write_all(sp.client, FrameCodec::encode_frame("ping"));
+    reactor.run();
+
+    REQUIRE_FALSE(rejected);
+}
+
 TEST_CASE("la desconexion del cliente se detecta y se notifica (RF-22, RNF-08)",
           "[connection]") {
     Watchdog wd;
