@@ -57,6 +57,28 @@ Acceso remoto desde otra máquina de la misma LAN o VPN (por ejemplo, servidor e
 ./build/jobrunner-cli 192.168.1.10:9000 list                   # en la máquina cliente
 ```
 
+### Cómo correrlo en red, en general
+
+1. Identifica la IP de la interfaz de red del servidor (`ip -4 addr show`) y el rango o IP de los clientes que deben poder conectarse.
+2. Arranca el servidor con esa IP y el rango permitido:
+
+   ```bash
+   ./build/jobrunner-server /tmp/jobrunner.sock 3 \
+       --tcp-port <PUERTO> --tcp-bind <IP-DEL-SERVIDOR> --allow-network <RED-PERMITIDA>/<PREFIJO>
+   ```
+
+   `--allow-network` acepta una IP sola (`/32` implícito) o un rango CIDR, y se puede repetir para permitir varias redes. Sin ninguna, el acceso remoto queda deshabilitado por defecto (RNF-12/RNF-13).
+3. Desde cada cliente, usa `host:puerto` en vez de la ruta del socket:
+
+   ```bash
+   ./build/jobrunner-cli <IP-DEL-SERVIDOR>:<PUERTO> submit echo hola
+   ```
+
+4. Si el cliente y el servidor están en redes distintas (LAN separadas, VPN), asegúrate de que la ruta o VPN entre ambas ya esté activa antes de este paso: JobRunner no la crea ni la gestiona.
+5. Nunca expongas el puerto a Internet directamente: `--allow-network` filtra por origen, pero no reemplaza un firewall ni cifra el tráfico (ver limitaciones en [docs/modelo-de-amenazas.md](docs/modelo-de-amenazas.md)).
+
+Para probarlo sin dos equipos, `verif/scripts/demo-rnf26-netns.sh` crea dos espacios de red aislados en la misma máquina, sin root, y repite la demo de RNF-26 (instrucciones de uso al inicio del script).
+
 Opciones del servidor: `--data-dir DIR`, `--reset-db`, `--tcp-port`, `--tcp-bind` y `--allow-network`; ver `./build/jobrunner-server --help`. Todos los comandos (`submit`, `status`, `list`, `cancel`, `health`), los estados del trabajo y los códigos de salida del cliente están en el [manual de usuario](docs/user-guide/USER_MANUAL.md).
 
 ## Pruebas

@@ -1,0 +1,14 @@
+2026-12-01T23:01:28 [INFO] base de datos: /tmp/tmp.p832AWFTH3/jobrunner.db
+2026-12-01T23:01:28 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T23:01:28 [INFO] acceso remoto TCP habilitado en 10.99.0.1:9000 (1 red(es) permitida(s))
+2026-12-01T23:01:28 [INFO] JobRunner escuchando en /tmp/tmp.p832AWFTH3/srv.sock
+2026-12-01T23:01:29 [INFO] job=1 job recibido: echo
+2026-12-01T23:01:29 [INFO] job=1 job en ejecucion (pid 33896)
+2026-12-01T23:01:29 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T23:01:29 [INFO] job=2 job recibido: sleep
+2026-12-01T23:01:29 [INFO] job=2 job en ejecucion (pid 33904)
+2026-12-01T23:01:30 [INFO] job=2 job cancelado por solicitud (SIGTERM al pid 33904)
+2026-12-01T23:01:30 [INFO] job=2 job finalizado (codigo -1)
+2026-12-01T23:01:30 [INFO] conexion TCP rechazada (fuera de la allowlist): tcp:10.99.0.3:33445
+2026-12-01T23:01:30 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T23:01:30 [INFO] JobRunner detenido
