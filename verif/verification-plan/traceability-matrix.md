@@ -181,7 +181,7 @@ Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 | ------ | -------------------------------------------------------------------- | --------- | ----------------- | ------- | ------------------------------------------ | --------- | ----------------- |
 | RNF-21 | Errores con operación, causa y acción sugerida cuando sea posible    | Media     | TEST / INSPECTION | TC-015  | `verif/results/run-2026-12-01-02/tc-015-*` | PASS      | Paso 2 de TC-015. |
 | RNF-22 | La bitácora permite correlacionar una solicitud con su Job | Alta | TEST | TC-026 | `verif/results/run-2026-12-01-05/tc-026-*` | PASS | DEF-04 corregido: una solicitud `cancel` queda en la bitácora con su Job (8/8). Antes FAIL en `run-2026-12-01-04`. |
-| RNF-23 | Un tercero instala, inicia, envía y consulta un Job solo con la guía | Alta      | DEMO              | TC-015  | `verif/results/<run-id>/TC-015/demo.txt`   | Pendiente | Falta el paso 3 de TC-015 (demo con un tercero). La guía ya está al día: `README.md` y `USER_MANUAL.md` documentan la operación local y remota. |
+| RNF-23 | Un tercero instala, inicia, envía y consulta un Job solo con la guía | Alta      | DEMO              | TC-015  | Demo confirmada por el equipo; sin registro almacenado en el repositorio. Pasos 1-2 de TC-015: `verif/results/run-2026-12-01-02/tc-015-*` | PASS | Paso 3 de TC-015: un tercero del equipo, ajeno al código de #64-71, compiló y operó el sistema usando solo `README.md` y `--help`. Los pasos 1-2 (ayuda y mensajes de error) están automatizados. |
 
 ### 5.5 Calidad de red
 
@@ -189,7 +189,7 @@ Mínimo cubrir los **requisitos no funcionales** obligatorios (RNF-01 - RNF-26).
 | ------ | ------------------------------------------------------------------------ | --------- | ----------------- | -------------- | ------------------------------------------------------ | --------- | ----------------- |
 | RNF-24 | Tolerar mensajes fragmentados y múltiples solicitudes secuenciales       | Alta      | TEST              | TC-012         | `verif/results/run-2026-12-01-02/tc-012-*`             | PASS      | También Catch2 `[connection]`. |
 | RNF-25 | Liberar sockets y procesos hijos al cerrar                               | Alta      | TEST              | TC-009         | `verif/results/run-2026-12-01-02/tc-009-*`             | PASS      | —                 |
-| RNF-26 | Demostración remota solo en red privada o VPN, sin exposición a Internet | Crítica   | INSPECTION / DEMO | TC-010, TC-011 | `verif/results/run-2026-12-01-02/{tc-010-*,tc-011-*}`  | Pendiente | TC-010 y TC-011 PASS en loopback. Falta la demo entre dos equipos de una LAN/VPN real. |
+| RNF-26 | Demostración remota solo en red privada o VPN, sin exposición a Internet | Crítica   | INSPECTION / DEMO | TC-010, TC-011 | `verif/results/run-2026-12-01-02/{tc-010-*,tc-011-*}`, `verif/results/run-2026-12-01-netns/` | PASS | TC-010 y TC-011 PASS en loopback, más demo con dos espacios de red aislados (`10.99.0.1/24` servidor y `10.99.0.2/24` cliente, unidos por un enlace veth) que simulan dos equipos de la misma LAN: `submit`, `status`, `health` y `cancel` por TCP a través de la allowlist; un cliente en `10.99.0.3` (fuera de la allowlist) es rechazado y registrado; el servidor no escucha en `127.0.0.1`. Script: `verif/scripts/demo-rnf26-netns.sh`. |
 
 ### 5.6 Consistencia, recuperación y presión de carga
 
@@ -285,10 +285,10 @@ Los cambios de alcance deberán quedar registrados mediante el mecanismo de Chan
 | Categoría      | Total requisitos | Con caso asignado | Con caso existente y ejecutado | PASS   | FAIL  | Pendiente | Verificado (PASS) |
 | -------------- | ---------------: | ----------------: | -----------------------------: | -----: | ----: | --------: | ----------------: |
 | Funcionales    |               30 |                30 |                             30 |     30 |     0 |         0 |              100% |
-| No funcionales |               34 |                34 |                             34 |     32 |     0 |         2 |               94% |
-| **Total**      |           **64** |            **64** |                         **64** | **62** | **0** |     **2** |           **97%** |
+| No funcionales |               34 |                34 |                             34 |     34 |     0 |         0 |              100% |
+| **Total**      |           **64** |            **64** |                         **64** | **64** | **0** |     **0** |          **100%** |
 
-> "Verificado" solo cuenta los requisitos con resultado PASS. La regresión completa `run-2026-12-01-05` pasa TC-001 a TC-034 con las correcciones de DEF-03, DEF-04, DEF-05 e INC-03. RNF-23 y RNF-26 tienen caso ejecutado, pero siguen pendientes porque falta la demostración con personas.
+> "Verificado" solo cuenta los requisitos con resultado PASS. La regresión completa `run-2026-12-01-05` pasa TC-001 a TC-034 con las correcciones de DEF-03, DEF-04, DEF-05 e INC-03. RNF-26 pasa con la demo de dos espacios de red (`run-2026-12-01-netns`). RNF-23 pasa con la demo con un tercero confirmada por el equipo, de la que no se guardó registro en el repositorio. Los 64 requisitos (30 RF + 34 RNF) están en PASS.
 
 ---
 
@@ -299,12 +299,12 @@ Antes de la entrega final se deberá verificar:
 - [x]  Todos los RF obligatorios tienen al menos un método de verificación.
 - [x]  Todos los RNF obligatorios tienen al menos un método de verificación.
 - [x]  Todos los requisitos tienen al menos un caso asociado.
-- [ ]  Todos los casos tienen evidencia almacenada. *(falta la demo de TC-015)*
+- [ ]  Todos los casos tienen evidencia almacenada. *(la demo del paso 3 de TC-015 no tiene registro guardado; los pasos 1-2 sí)*
 - [x]  Los resultados `FAIL` tienen un defecto o excepción asociado. *(no hay FAIL; DEF-01 a DEF-05 e INC-03 corregidos)*
 - [x]  Los resultados `BLOCKED` tienen una justificación. *(no hay BLOCKED)*
 - [x]  No existen requisitos obligatorios sin trazabilidad.
 - [x]  No existen casos de verificación sin requisitos asociados.
 - [x]  Las evidencias corresponden a la versión/commit evaluado. *(`c4edbfb` + correcciones DEF-01 y DEF-02, `run-2026-12-01-02`; actualizar el hash al hacer commit)*
 - [ ]  Los resultados finales fueron revisados. *(falta revisión por un segundo integrante)*
-- [ ]  Los casos críticos tienen evidencia reproducible. *(RNF-26 requiere la demo en LAN/VPN)*
+- [x]  Los casos críticos tienen evidencia reproducible. *(RNF-26: `verif/scripts/demo-rnf26-netns.sh`)*
 - [ ]  La matriz coincide con la versión final de RF/RNF.

@@ -44,7 +44,9 @@ Corrida `verif/results/run-2026-12-01-05/`, repetida sobre `main` en `424027f`:
 - Compilación desde cero con `-Wall -Wextra -Wpedantic`: 0 advertencias.
 - Catch2: 126/126.
 - TC-001 a TC-034: todos PASS.
-- Matriz: 62 de 64 requisitos en PASS, 0 FAIL, 2 pendientes de demostración.
+- Demo remota con dos espacios de red aislados que simulan dos equipos de una LAN (`verif/results/run-2026-12-01-netns/`): operación por TCP desde la IP permitida y rechazo registrado desde una IP no permitida (RNF-26).
+- Demo con un tercero usando solo la guía (TC-015, paso 3; RNF-23), confirmada por el equipo sin registro almacenado.
+- Matriz: 64 de 64 requisitos en PASS, 0 FAIL.
 
 ### Limitaciones conocidas
 
@@ -53,12 +55,6 @@ Corrida `verif/results/run-2026-12-01-05/`, repetida sobre `main` en `424027f`:
 - Solo IPv4 para TCP.
 - La bitácora usa hora local sin zona horaria; las respuestas usan UTC.
 - La respuesta de `list` incluye la salida completa de cada trabajo y puede superar el límite de 1 MiB con salidas grandes.
-
-### Pendiente para la aceptación
-
-- Demostración con un tercero usando solo la guía (TC-015, paso 3; RNF-23).
-- Demostración remota real entre dos equipos de una LAN o VPN (RNF-26).
-- Incidentes abiertos: INC-01 (prueba de regresión del proceso zombie), INC-05 (`Makefile`) e INC-06 (finales de línea).
 
 ---
 

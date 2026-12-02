@@ -1,0 +1,46 @@
+== Demo RNF-26 — 2026-12-01T23:01:28-06:00 — commit b56322b
+== Red del equipo servidor (espacio de red 1)
+lo               UNKNOWN        127.0.0.1/8 
+veth-srv@if2     UP             10.99.0.1/24 
+== Red del equipo cliente (espacio de red 2)
+lo               UNKNOWN        127.0.0.1/8 
+veth-cli@if3     UP             10.99.0.2/24 10.99.0.3/24 
+== Conectividad cliente -> servidor
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+
+== Servidor: --tcp-port 9000 --tcp-bind 10.99.0.1 --allow-network 10.99.0.2
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      64         10.99.0.1:9000      0.0.0.0:*   
+
+== Cliente remoto (10.99.0.2): submit, status, health, cancel
+{"job_id":1,"ok":true,"version":1,"was_duplicate":false}  (rc=0)
+status 1: SUCCEEDED stdout= 'hola-desde-10.99.0.2\n'
+{"job_id":2,"ok":true,"version":1,"was_duplicate":false}
+{"ok":true,"queued":0,"recent_failures":0,"running":1,"status":"running","version":1}
+{"ok":true,"version":1}  (rc=0)
+status 2: CANCELED
+
+== El mismo Job visto por un cliente local (socket Unix del servidor)
+[(1, 'SUCCEEDED'), (2, 'CANCELED')]
+
+== Cliente desde una IP fuera de la allowlist (10.99.0.3)
+respuesta recibida: ninguna (el servidor cerró la conexión)
+
+== El servidor no escucha en 127.0.0.1:9000 (bind solo en 10.99.0.1)
+connect: Connection refused
+
+== Bitácora del servidor
+2026-12-01T23:01:28 [INFO] base de datos: /tmp/tmp.p832AWFTH3/jobrunner.db
+2026-12-01T23:01:28 [INFO] recuperacion completada: 0 reencolado(s), 0 interrumpido(s), 0 proceso(s) huerfano(s) terminado(s)
+2026-12-01T23:01:28 [INFO] acceso remoto TCP habilitado en 10.99.0.1:9000 (1 red(es) permitida(s))
+2026-12-01T23:01:28 [INFO] JobRunner escuchando en /tmp/tmp.p832AWFTH3/srv.sock
+2026-12-01T23:01:29 [INFO] job=1 job recibido: echo
+2026-12-01T23:01:29 [INFO] job=1 job en ejecucion (pid 33896)
+2026-12-01T23:01:29 [INFO] job=1 job finalizado (codigo 0)
+2026-12-01T23:01:29 [INFO] job=2 job recibido: sleep
+2026-12-01T23:01:29 [INFO] job=2 job en ejecucion (pid 33904)
+2026-12-01T23:01:30 [INFO] job=2 job cancelado por solicitud (SIGTERM al pid 33904)
+2026-12-01T23:01:30 [INFO] job=2 job finalizado (codigo -1)
+2026-12-01T23:01:30 [INFO] conexion TCP rechazada (fuera de la allowlist): tcp:10.99.0.3:33445
+2026-12-01T23:01:30 [INFO] señal de apagado recibida, dejando de aceptar trabajos nuevos
+2026-12-01T23:01:30 [INFO] JobRunner detenido
