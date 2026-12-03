@@ -402,16 +402,16 @@ Los módulos marcados como pendientes en el Estado de implementación indican qu
 |RF-13|Recovery reconstruye los Jobs pendientes e interrumpidos antes de aceptar conexiones (implementado, Hito 2).|
 |RF-14|Logging registra eventos y errores.|
 |RF-15|El servidor deja de aceptar conexiones y termina los Jobs en ejecución al cerrar de forma controlada (implementado, Hito 2).|
-|RF-16|El servidor recibe opciones operativas por CLI; archivo de configuración pendiente.|
+|RF-16|El servidor recibe opciones operativas por CLI.|
 |RF-17|El CLI proporciona la interfaz para el usuario.|
-|RF-18|La arquitectura cliente-servidor permite operación remota (pendiente, Hito 3).|
+|RF-18|La arquitectura cliente-servidor permite operación remota.|
 |RF-19|Cliente local y remoto utilizan la misma lógica del servidor.|
-|RF-20|Network/API aplicará restricciones de acceso (pendiente, Hito 3).|
+|RF-20|Network/API aplicará restricciones de acceso.|
 |RF-21|Network/API implementa y valida el protocolo.|
 |RF-22|El servidor continúa operando ante desconexiones del cliente.|
-|RF-23|Los módulos de configuración y administración aplicarán límites (pendiente).|
-|RF-24|El servidor podrá proporcionar información de salud del servicio (pendiente).|
-|RF-25|Queue Manager rechaza nuevos Jobs cuando la cola está llena (implementado, Hito 2).|
+|RF-23|Los módulos de configuración y administración aplicarán límites.|
+|RF-24|El servidor podrá proporcionar información de salud del servicio.|
+|RF-25|Queue Manager rechaza nuevos Jobs cuando la cola está llena.|
 |RF-26|Job Manager controla cancelaciones concurrentes; el event loop de un solo hilo las serializa (ADR-003).|
 |RF-27|Job Manager aplica una ventana de deduplicación en memoria (3 s por comando, argumentos y origen del cliente); su semántica queda por documentar en un ADR posterior.|
 |RF-28|Network/API y Job Manager definen el comportamiento ante desconexiones.|
@@ -420,6 +420,6 @@ Los módulos marcados como pendientes en el Estado de implementación indican qu
 |RNF-17|La arquitectura separa responsabilidades mediante módulos.|
 |RNF-18|Las interfaces y decisiones arquitectónicas serán documentadas.|
 |RNF-27|El diseño debe mantener consistencia bajo concurrencia (modelo de un solo hilo, ADR-003).|
-|RNF-29|La arquitectura permite aplicar límites y rechazo ante saturación (pendiente).|
+|RNF-29|La arquitectura permite aplicar límites y rechazo ante saturación.|
 |RNF-30|El cierre controlado espera a los Jobs y escala a `SIGKILL`; la recuperación termina procesos supervivientes verificados (ver ADR-005 y TC-009).|
 |RNF-34|La decisión arquitectónica considera riesgos de seguridad y consistencia.|

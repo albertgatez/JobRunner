@@ -70,7 +70,7 @@ La función `is_valid_transition()` (`job.cpp`) es la única fuente de verdad. C
 - **Cancelación en ejecución.** Se marca `CANCELED` al solicitarla, envía `SIGTERM` y escala a `SIGKILL` tras 5 segundos si el proceso líder sigue registrado. Si el líder termina antes, se cancela el temporizador; actualmente no se verifica entonces si algún descendiente ignoró `SIGTERM`.
 - **Diagnóstico en cierre.** Los Jobs en ejecución cancelados por cierre controlado conservan `CANCELED` y reciben el diagnóstico `cancelado por cierre del servicio`.
 - **Un comando inexistente termina en `FAILED` con código 127.** El Job se acepta y el error aparece en el `exec` del proceso hijo. Es una decisión de diseño, no un error del servidor.
-- **Falla al crear el proceso.** El manejo de una falla de `fork` o `pipe` después de crear el registro y antes de pasar a `RUNNING` sigue pendiente; no existe una transición `QUEUED → FAILED` en el modelo actual (ver [ADR-003](../decisions/ADR-003-Concurrencia.md)).
+- **Falla al crear el proceso.** El manejo de una falla de `fork` o `pipe` después de crear el registro y antes de pasar a `RUNNING` sigue pendiente.
 
 ## 7. Verificación
 
