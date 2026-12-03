@@ -88,7 +88,7 @@ La configuración inicial de herramientas será:
 | Sistema de construcción              | CMake                                           |
 | Pruebas automatizadas                | Catch2                                          |
 | Serialización y deserialización JSON | nlohmann/json                                   |
-| Versiones fijadas                    | GCC 15, CMake 4, Catch2 3, nlohmann/json 3.12.0 |
+| Versiones fijadas                    | GCC 15, CMake 3.14, Catch2 3, nlohmann/json 3.12.0 |
 | Depuración                           | GDB                                             |
 | Control de versiones                 | Git                                             |
 

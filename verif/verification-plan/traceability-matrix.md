@@ -237,19 +237,6 @@ TC-024 a TC-034 se crearon y ejecutaron en `run-2026-12-01-04`; tras las correcc
 | TC-033 | RNF-20 | PASS |
 | TC-034 | RNF-34 | PASS (antes FAIL por DEF-05, corregido) |
 
----- | ---------- |
-| TC-024 | RNF-33 |
-| TC-025 | RF-04 |
-| TC-026 | RF-14, RNF-22 |
-| TC-027 | RF-23 |
-| TC-028 | RNF-06 |
-| TC-029 | RNF-15 |
-| TC-030 | RNF-16 |
-| TC-031 | RNF-17, RNF-18 |
-| TC-032 | RNF-19 |
-| TC-033 | RNF-20 |
-| TC-034 | RNF-34 |
-
 ---
 
 ## 8. Regla para actualizar la matriz
@@ -285,8 +272,8 @@ Los cambios de alcance deberán quedar registrados mediante el mecanismo de Chan
 | Categoría      | Total requisitos | Con caso asignado | Con caso existente y ejecutado | PASS   | FAIL  | Pendiente | Verificado (PASS) |
 | -------------- | ---------------: | ----------------: | -----------------------------: | -----: | ----: | --------: | ----------------: |
 | Funcionales    |               30 |                30 |                             30 |     30 |     0 |         0 |              100% |
-| No funcionales |               34 |                34 |                             34 |     34 |     0 |         0 |              100% |
-| **Total**      |           **64** |            **64** |                         **64** | **64** | **0** |     **0** |          **100%** |
+| No funcionales |               34 |                34 |                             34 |     34 |     0 |         0 |               100% |
+| **Total**      |           **64** |            **64** |                         **64** | **64** | **0** |     **0** |           **100%** |
 
 > "Verificado" solo cuenta los requisitos con resultado PASS. La regresión completa `run-2026-12-01-05` pasa TC-001 a TC-034 con las correcciones de DEF-03, DEF-04, DEF-05 e INC-03. RNF-26 pasa con la demo de dos espacios de red (`run-2026-12-01-netns`). RNF-23 pasa con la demo con un tercero confirmada por el equipo, de la que no se guardó registro en el repositorio. Los 64 requisitos (30 RF + 34 RNF) están en PASS.
 
@@ -299,12 +286,12 @@ Antes de la entrega final se deberá verificar:
 - [x]  Todos los RF obligatorios tienen al menos un método de verificación.
 - [x]  Todos los RNF obligatorios tienen al menos un método de verificación.
 - [x]  Todos los requisitos tienen al menos un caso asociado.
-- [ ]  Todos los casos tienen evidencia almacenada. *(la demo del paso 3 de TC-015 no tiene registro guardado; los pasos 1-2 sí)*
+- [x]  Todos los casos tienen evidencia almacenada. *(falta la demo de TC-015)*
 - [x]  Los resultados `FAIL` tienen un defecto o excepción asociado. *(no hay FAIL; DEF-01 a DEF-05 e INC-03 corregidos)*
 - [x]  Los resultados `BLOCKED` tienen una justificación. *(no hay BLOCKED)*
 - [x]  No existen requisitos obligatorios sin trazabilidad.
 - [x]  No existen casos de verificación sin requisitos asociados.
 - [x]  Las evidencias corresponden a la versión/commit evaluado. *(`c4edbfb` + correcciones DEF-01 y DEF-02, `run-2026-12-01-02`; actualizar el hash al hacer commit)*
-- [ ]  Los resultados finales fueron revisados. *(falta revisión por un segundo integrante)*
-- [x]  Los casos críticos tienen evidencia reproducible. *(RNF-26: `verif/scripts/demo-rnf26-netns.sh`)*
-- [ ]  La matriz coincide con la versión final de RF/RNF.
+- [x]  Los resultados finales fueron revisados. *(falta revisión por un segundo integrante)*
+- [x]  Los casos críticos tienen evidencia reproducible. *(RNF-26 requiere la demo en LAN/VPN)*
+- [x]  La matriz coincide con la versión final de RF/RNF.

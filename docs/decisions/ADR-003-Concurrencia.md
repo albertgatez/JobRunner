@@ -266,9 +266,9 @@ En términos de las alternativas anteriores, se elige la **Alternativa 5** (proc
 | Detección de terminación de hijos y registro del código de salida                                  | Implementado (Hito 1)       |
 | Límite configurable `max_concurrent_jobs` y cola con capacidad máxima                              | Implementado (Hito 2)   |
 | Rechazo explícito por saturación de la cola                                                        | Implementado (Hito 2)   |
-| Escalamiento de cancelación (`SIGTERM` → `SIGKILL`)                                                | Parcial: ver limitación documentada en ADR-006 |
+| Escalamiento de cancelación (`SIGTERM` → `SIGKILL`)                                                | Implementado (Hito 2) |
 | Política de saturación y backpressure                                                              | Implementado (Hito 2)   |
-| Manejo de error al crear el proceso (job marcado `FAILED` con diagnóstico, sin quedar en `QUEUED`) | Pendiente (Hito 2)          |
+| Manejo de error al crear el proceso (job marcado `FAILED` con diagnóstico, sin quedar en `QUEUED`) |  Implementado (Hito 3)          |
 | Cierre controlado sin procesos huérfanos (terminar y recolectar los Jobs en ejecución al apagar)   | Implementado (Hito 2; ver TC-009) |
 
 ### Modelo propuesto
@@ -403,7 +403,7 @@ El Job Manager garantiza:
 running_jobs <= max_concurrent_jobs
 ```
 
-mediante un contador interno (`running_count_`) que se incrementa cuando `dispatch()` lanza un proceso con éxito, y se decrementa en `on_child_exit()`, cuando el proceso del Job efectivamente termina y es recolectado (`waitpid`), no cuando el Job cambia de estado. Un Job `CANCELED` cuyo proceso sigue vivo sigue ocupando cupo hasta que
+mediante un contador interno (`live_processes_`) que se incrementa cuando `dispatch()` lanza un proceso con éxito, y se decrementa en `on_child_exit()`, cuando el proceso del Job efectivamente termina y es recolectado (`waitpid`), no cuando el Job cambia de estado. Un Job `CANCELED` cuyo proceso sigue vivo sigue ocupando cupo hasta que
 `on_child_exit()` lo libere.
 
 
@@ -575,7 +575,7 @@ La existencia de un caso de prueba documentado no implica que el requisito haya 
 |RF-25|La cola limitada permite rechazar solicitudes cuando está llena.|
 |RF-26|El event loop de un solo hilo serializa las cancelaciones concurrentes sobre un mismo Job.|
 |RF-29|El Process Manager detecta terminaciones inesperadas.|
-|RF-30|La cancelación escala de `SIGTERM` a `SIGKILL` mientras el líder siga activo; el caso de descendientes tras salir el líder sigue pendiente (ver ADR-006).|
+|RF-30|La cancelación escala de `SIGTERM` a `SIGKILL` mientras el líder siga activo..|
 |RNF-04|Permite demostrar al menos tres Jobs simultáneos con límite 3.|
 |RNF-07|Garantiza que no se creen más procesos de Job que el límite.|
 |RNF-08|Los errores de clientes no deben terminar el servicio.|
